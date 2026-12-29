@@ -1,0 +1,286 @@
+{
+  "Version": 1,
+  "Title": "NPN driver",
+  "Parts": [
+    {
+      "Kind": "V",
+      "ID": "V1",
+      "At": {
+        "X": -10,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 5,
+      "Closed": false
+    },
+    {
+      "Kind": "button",
+      "ID": "B1",
+      "At": {
+        "X": -5,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "R",
+      "ID": "R1",
+      "At": {
+        "X": 1,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 10000,
+      "Closed": false
+    },
+    {
+      "Kind": "NPN",
+      "ID": "Q1",
+      "At": {
+        "X": 8,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 100,
+      "Closed": false
+    },
+    {
+      "Kind": "R",
+      "ID": "R2",
+      "At": {
+        "X": -3,
+        "Y": -5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 330,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D1",
+      "At": {
+        "X": 4,
+        "Y": -5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G1",
+      "At": {
+        "X": 0,
+        "Y": 5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W1",
+      "At": {
+        "X": -10,
+        "Y": -2
+      },
+      "End": {
+        "X": -10,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W2",
+      "At": {
+        "X": -10,
+        "Y": -5
+      },
+      "End": {
+        "X": -5,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W3",
+      "At": {
+        "X": -7,
+        "Y": 0
+      },
+      "End": {
+        "X": -7,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W4",
+      "At": {
+        "X": -3,
+        "Y": 0
+      },
+      "End": {
+        "X": -1,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W5",
+      "At": {
+        "X": 3,
+        "Y": 0
+      },
+      "End": {
+        "X": 6,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W6",
+      "At": {
+        "X": -1,
+        "Y": -5
+      },
+      "End": {
+        "X": 2,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W7",
+      "At": {
+        "X": 6,
+        "Y": -5
+      },
+      "End": {
+        "X": 8,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W8",
+      "At": {
+        "X": -10,
+        "Y": 2
+      },
+      "End": {
+        "X": -10,
+        "Y": 5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W9",
+      "At": {
+        "X": -10,
+        "Y": 5
+      },
+      "End": {
+        "X": 8,
+        "Y": 5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W10",
+      "At": {
+        "X": 8,
+        "Y": 2
+      },
+      "End": {
+        "X": 8,
+        "Y": 5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W11",
+      "At": {
+        "X": 8,
+        "Y": -5
+      },
+      "End": {
+        "X": 8,
+        "Y": -2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    }
+  ],
+  "Channels": [
+    "D1",
+    "Q1",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ]
+}

@@ -1,0 +1,5701 @@
+{
+  "Version": 1,
+  "Title": "RC pulse \u0026 LED",
+  "Parts": [
+    {
+      "Kind": "switch",
+      "ID": "S1",
+      "At": {
+        "X": -31,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S2",
+      "At": {
+        "X": -34,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S3",
+      "At": {
+        "X": -37,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S4",
+      "At": {
+        "X": -40,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S5",
+      "At": {
+        "X": -43,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S6",
+      "At": {
+        "X": -46,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S7",
+      "At": {
+        "X": -49,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S8",
+      "At": {
+        "X": -52,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "V",
+      "ID": "V1",
+      "At": {
+        "X": -27,
+        "Y": -23
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 5,
+      "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G1",
+      "At": {
+        "X": -22,
+        "Y": -23
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W25",
+      "At": {
+        "X": -25,
+        "Y": -23
+      },
+      "End": {
+        "X": -22,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W26",
+      "At": {
+        "X": -29,
+        "Y": -23
+      },
+      "End": {
+        "X": -81,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W27",
+      "At": {
+        "X": -49,
+        "Y": -22
+      },
+      "End": {
+        "X": -49,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W28",
+      "At": {
+        "X": -46,
+        "Y": -22
+      },
+      "End": {
+        "X": -46,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W29",
+      "At": {
+        "X": -43,
+        "Y": -22
+      },
+      "End": {
+        "X": -43,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W30",
+      "At": {
+        "X": -40,
+        "Y": -22
+      },
+      "End": {
+        "X": -40,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W31",
+      "At": {
+        "X": -37,
+        "Y": -22
+      },
+      "End": {
+        "X": -37,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W32",
+      "At": {
+        "X": -34,
+        "Y": -22
+      },
+      "End": {
+        "X": -34,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W33",
+      "At": {
+        "X": -31,
+        "Y": -22
+      },
+      "End": {
+        "X": -31,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S9",
+      "At": {
+        "X": -60,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S10",
+      "At": {
+        "X": -63,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S11",
+      "At": {
+        "X": -66,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S12",
+      "At": {
+        "X": -69,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S13",
+      "At": {
+        "X": -72,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S14",
+      "At": {
+        "X": -75,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S15",
+      "At": {
+        "X": -78,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S16",
+      "At": {
+        "X": -81,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W35",
+      "At": {
+        "X": -78,
+        "Y": -22
+      },
+      "End": {
+        "X": -78,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W36",
+      "At": {
+        "X": -75,
+        "Y": -22
+      },
+      "End": {
+        "X": -75,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W37",
+      "At": {
+        "X": -72,
+        "Y": -22
+      },
+      "End": {
+        "X": -72,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W38",
+      "At": {
+        "X": -69,
+        "Y": -22
+      },
+      "End": {
+        "X": -69,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W39",
+      "At": {
+        "X": -66,
+        "Y": -22
+      },
+      "End": {
+        "X": -66,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W40",
+      "At": {
+        "X": -63,
+        "Y": -22
+      },
+      "End": {
+        "X": -63,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W41",
+      "At": {
+        "X": -60,
+        "Y": -22
+      },
+      "End": {
+        "X": -60,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D1",
+      "At": {
+        "X": 19,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D2",
+      "At": {
+        "X": 22,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D3",
+      "At": {
+        "X": 25,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D4",
+      "At": {
+        "X": 28,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D5",
+      "At": {
+        "X": 31,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D6",
+      "At": {
+        "X": 34,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D7",
+      "At": {
+        "X": 37,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D8",
+      "At": {
+        "X": 40,
+        "Y": -20
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G2",
+      "At": {
+        "X": 17,
+        "Y": -23
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W276",
+      "At": {
+        "X": 17,
+        "Y": -23
+      },
+      "End": {
+        "X": 40,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W278",
+      "At": {
+        "X": 37,
+        "Y": -22
+      },
+      "End": {
+        "X": 37,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W279",
+      "At": {
+        "X": 34,
+        "Y": -22
+      },
+      "End": {
+        "X": 34,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W280",
+      "At": {
+        "X": 31,
+        "Y": -22
+      },
+      "End": {
+        "X": 31,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W281",
+      "At": {
+        "X": 28,
+        "Y": -22
+      },
+      "End": {
+        "X": 28,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W282",
+      "At": {
+        "X": 25,
+        "Y": -22
+      },
+      "End": {
+        "X": 25,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W283",
+      "At": {
+        "X": 22,
+        "Y": -22
+      },
+      "End": {
+        "X": 22,
+        "Y": -23
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W293",
+      "At": {
+        "X": -52,
+        "Y": -23
+      },
+      "End": {
+        "X": -52,
+        "Y": -22
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W294",
+      "At": {
+        "X": -81,
+        "Y": -23
+      },
+      "End": {
+        "X": -81,
+        "Y": -22
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W301",
+      "At": {
+        "X": 19,
+        "Y": -23
+      },
+      "End": {
+        "X": 19,
+        "Y": -22
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W302",
+      "At": {
+        "X": 40,
+        "Y": -23
+      },
+      "End": {
+        "X": 40,
+        "Y": -22
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "chip",
+      "ID": "X1",
+      "At": {
+        "X": -3,
+        "Y": -11
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "chip",
+      "ID": "X2",
+      "At": {
+        "X": -3,
+        "Y": -1
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "chip",
+      "ID": "X3",
+      "At": {
+        "X": -3,
+        "Y": 9
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "chip",
+      "ID": "X4",
+      "At": {
+        "X": -3,
+        "Y": 19
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "chip",
+      "ID": "X5",
+      "At": {
+        "X": -3,
+        "Y": 29
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "chip",
+      "ID": "X6",
+      "At": {
+        "X": -3,
+        "Y": 39
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "chip",
+      "ID": "X7",
+      "At": {
+        "X": -3,
+        "Y": 49
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "chip",
+      "ID": "X8",
+      "At": {
+        "X": -3,
+        "Y": 59
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Chip": {
+        "Title": "Adder",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -13,
+              "Y": 8
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-A",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -13,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-B",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 19,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 19,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "OUT-C",
+            "Side": "R",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": -13,
+              "Y": 21
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "IN-C",
+            "Side": "L",
+            "Number": 3
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U1",
+            "At": {
+              "X": -3,
+              "Y": 9
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "XOR",
+            "ID": "U2",
+            "At": {
+              "X": 5,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U3",
+            "At": {
+              "X": 5,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "AND",
+            "ID": "U4",
+            "At": {
+              "X": -3,
+              "Y": 17
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -1,
+              "Y": 9
+            },
+            "End": {
+              "X": 3,
+              "Y": 9
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": 1,
+              "Y": 9
+            },
+            "End": {
+              "X": 1,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": 1,
+              "Y": 14
+            },
+            "End": {
+              "X": 3,
+              "Y": 14
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": 3,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 11
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": 2,
+              "Y": 11
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": 3,
+              "Y": 16
+            },
+            "End": {
+              "X": 2,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -1,
+              "Y": 17
+            },
+            "End": {
+              "X": 9,
+              "Y": 17
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": 7,
+              "Y": 15
+            },
+            "End": {
+              "X": 9,
+              "Y": 15
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": -7,
+              "Y": 8
+            },
+            "End": {
+              "X": -7,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": -8,
+              "Y": 10
+            },
+            "End": {
+              "X": -8,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "OR",
+            "ID": "U5",
+            "At": {
+              "X": 11,
+              "Y": 16
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 5,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": -7,
+              "Y": 16
+            },
+            "End": {
+              "X": -5,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": -8,
+              "Y": 18
+            },
+            "End": {
+              "X": -5,
+              "Y": 18
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": -11,
+              "Y": 8
+            },
+            "End": {
+              "X": -5,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": -11,
+              "Y": 10
+            },
+            "End": {
+              "X": -5,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -11,
+              "Y": 21
+            },
+            "End": {
+              "X": 2,
+              "Y": 21
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": 7,
+              "Y": 10
+            },
+            "End": {
+              "X": 17,
+              "Y": 10
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 13,
+              "Y": 16
+            },
+            "End": {
+              "X": 17,
+              "Y": 16
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "Kind": "wire",
+      "ID": "W1",
+      "At": {
+        "X": 2,
+        "Y": -10
+      },
+      "End": {
+        "X": 3,
+        "Y": -10
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W2",
+      "At": {
+        "X": 3,
+        "Y": -10
+      },
+      "End": {
+        "X": 3,
+        "Y": -6
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W3",
+      "At": {
+        "X": 3,
+        "Y": -6
+      },
+      "End": {
+        "X": -9,
+        "Y": -6
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W4",
+      "At": {
+        "X": -9,
+        "Y": -6
+      },
+      "End": {
+        "X": -9,
+        "Y": 1
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W6",
+      "At": {
+        "X": -9,
+        "Y": 1
+      },
+      "End": {
+        "X": -8,
+        "Y": 1
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W5",
+      "At": {
+        "X": 2,
+        "Y": 0
+      },
+      "End": {
+        "X": 3,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W7",
+      "At": {
+        "X": 3,
+        "Y": 0
+      },
+      "End": {
+        "X": 3,
+        "Y": 4
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W8",
+      "At": {
+        "X": 3,
+        "Y": 4
+      },
+      "End": {
+        "X": -9,
+        "Y": 4
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W9",
+      "At": {
+        "X": -9,
+        "Y": 4
+      },
+      "End": {
+        "X": -9,
+        "Y": 11
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W10",
+      "At": {
+        "X": -9,
+        "Y": 11
+      },
+      "End": {
+        "X": -8,
+        "Y": 11
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W11",
+      "At": {
+        "X": 2,
+        "Y": 10
+      },
+      "End": {
+        "X": 3,
+        "Y": 10
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W12",
+      "At": {
+        "X": 3,
+        "Y": 10
+      },
+      "End": {
+        "X": 3,
+        "Y": 14
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W13",
+      "At": {
+        "X": 3,
+        "Y": 14
+      },
+      "End": {
+        "X": -9,
+        "Y": 14
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W14",
+      "At": {
+        "X": -9,
+        "Y": 14
+      },
+      "End": {
+        "X": -9,
+        "Y": 21
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W15",
+      "At": {
+        "X": -9,
+        "Y": 21
+      },
+      "End": {
+        "X": -8,
+        "Y": 21
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W16",
+      "At": {
+        "X": 2,
+        "Y": 20
+      },
+      "End": {
+        "X": 3,
+        "Y": 20
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W17",
+      "At": {
+        "X": 3,
+        "Y": 20
+      },
+      "End": {
+        "X": 3,
+        "Y": 24
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W18",
+      "At": {
+        "X": 3,
+        "Y": 24
+      },
+      "End": {
+        "X": -9,
+        "Y": 24
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W19",
+      "At": {
+        "X": -9,
+        "Y": 24
+      },
+      "End": {
+        "X": -9,
+        "Y": 31
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W20",
+      "At": {
+        "X": -9,
+        "Y": 31
+      },
+      "End": {
+        "X": -8,
+        "Y": 31
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W21",
+      "At": {
+        "X": 2,
+        "Y": 30
+      },
+      "End": {
+        "X": 3,
+        "Y": 30
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W22",
+      "At": {
+        "X": 3,
+        "Y": 30
+      },
+      "End": {
+        "X": 3,
+        "Y": 34
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W23",
+      "At": {
+        "X": 3,
+        "Y": 34
+      },
+      "End": {
+        "X": -9,
+        "Y": 34
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W24",
+      "At": {
+        "X": -9,
+        "Y": 34
+      },
+      "End": {
+        "X": -9,
+        "Y": 41
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W34",
+      "At": {
+        "X": -9,
+        "Y": 41
+      },
+      "End": {
+        "X": -8,
+        "Y": 41
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W42",
+      "At": {
+        "X": 2,
+        "Y": 40
+      },
+      "End": {
+        "X": 3,
+        "Y": 40
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W43",
+      "At": {
+        "X": 3,
+        "Y": 40
+      },
+      "End": {
+        "X": 3,
+        "Y": 44
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W44",
+      "At": {
+        "X": 3,
+        "Y": 44
+      },
+      "End": {
+        "X": -9,
+        "Y": 44
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W45",
+      "At": {
+        "X": -9,
+        "Y": 44
+      },
+      "End": {
+        "X": -9,
+        "Y": 51
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W46",
+      "At": {
+        "X": -9,
+        "Y": 51
+      },
+      "End": {
+        "X": -8,
+        "Y": 51
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W47",
+      "At": {
+        "X": 2,
+        "Y": 50
+      },
+      "End": {
+        "X": 3,
+        "Y": 50
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W48",
+      "At": {
+        "X": 3,
+        "Y": 50
+      },
+      "End": {
+        "X": 3,
+        "Y": 54
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W49",
+      "At": {
+        "X": 3,
+        "Y": 54
+      },
+      "End": {
+        "X": -9,
+        "Y": 54
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W50",
+      "At": {
+        "X": -9,
+        "Y": 54
+      },
+      "End": {
+        "X": -9,
+        "Y": 61
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W51",
+      "At": {
+        "X": -9,
+        "Y": 61
+      },
+      "End": {
+        "X": -8,
+        "Y": 61
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W52",
+      "At": {
+        "X": -31,
+        "Y": -18
+      },
+      "End": {
+        "X": -31,
+        "Y": -13
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W53",
+      "At": {
+        "X": -31,
+        "Y": -13
+      },
+      "End": {
+        "X": -8,
+        "Y": -13
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W54",
+      "At": {
+        "X": -34,
+        "Y": -18
+      },
+      "End": {
+        "X": -34,
+        "Y": -3
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W55",
+      "At": {
+        "X": -34,
+        "Y": -3
+      },
+      "End": {
+        "X": -8,
+        "Y": -3
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W56",
+      "At": {
+        "X": -37,
+        "Y": -18
+      },
+      "End": {
+        "X": -37,
+        "Y": 7
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W57",
+      "At": {
+        "X": -37,
+        "Y": 7
+      },
+      "End": {
+        "X": -8,
+        "Y": 7
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W58",
+      "At": {
+        "X": -40,
+        "Y": -18
+      },
+      "End": {
+        "X": -40,
+        "Y": 17
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W59",
+      "At": {
+        "X": -40,
+        "Y": 17
+      },
+      "End": {
+        "X": -8,
+        "Y": 17
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W60",
+      "At": {
+        "X": -43,
+        "Y": -18
+      },
+      "End": {
+        "X": -43,
+        "Y": 27
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W61",
+      "At": {
+        "X": -43,
+        "Y": 27
+      },
+      "End": {
+        "X": -8,
+        "Y": 27
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W62",
+      "At": {
+        "X": -46,
+        "Y": -18
+      },
+      "End": {
+        "X": -46,
+        "Y": 37
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W63",
+      "At": {
+        "X": -46,
+        "Y": 37
+      },
+      "End": {
+        "X": -8,
+        "Y": 37
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W64",
+      "At": {
+        "X": -49,
+        "Y": -18
+      },
+      "End": {
+        "X": -49,
+        "Y": 47
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W65",
+      "At": {
+        "X": -49,
+        "Y": 47
+      },
+      "End": {
+        "X": -8,
+        "Y": 47
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W66",
+      "At": {
+        "X": -52,
+        "Y": -18
+      },
+      "End": {
+        "X": -52,
+        "Y": 57
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W67",
+      "At": {
+        "X": -52,
+        "Y": 57
+      },
+      "End": {
+        "X": -8,
+        "Y": 57
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W68",
+      "At": {
+        "X": -60,
+        "Y": -18
+      },
+      "End": {
+        "X": -60,
+        "Y": -11
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W69",
+      "At": {
+        "X": -60,
+        "Y": -11
+      },
+      "End": {
+        "X": -8,
+        "Y": -11
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W70",
+      "At": {
+        "X": -63,
+        "Y": -18
+      },
+      "End": {
+        "X": -63,
+        "Y": -1
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W71",
+      "At": {
+        "X": -63,
+        "Y": -1
+      },
+      "End": {
+        "X": -8,
+        "Y": -1
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W72",
+      "At": {
+        "X": -66,
+        "Y": -18
+      },
+      "End": {
+        "X": -66,
+        "Y": 9
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W73",
+      "At": {
+        "X": -66,
+        "Y": 9
+      },
+      "End": {
+        "X": -8,
+        "Y": 9
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W74",
+      "At": {
+        "X": -69,
+        "Y": -18
+      },
+      "End": {
+        "X": -69,
+        "Y": 19
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W75",
+      "At": {
+        "X": -69,
+        "Y": 19
+      },
+      "End": {
+        "X": -8,
+        "Y": 19
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W76",
+      "At": {
+        "X": -72,
+        "Y": -18
+      },
+      "End": {
+        "X": -72,
+        "Y": 29
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W77",
+      "At": {
+        "X": -72,
+        "Y": 29
+      },
+      "End": {
+        "X": -8,
+        "Y": 29
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W78",
+      "At": {
+        "X": -75,
+        "Y": -18
+      },
+      "End": {
+        "X": -75,
+        "Y": 39
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W79",
+      "At": {
+        "X": -75,
+        "Y": 39
+      },
+      "End": {
+        "X": -8,
+        "Y": 39
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W80",
+      "At": {
+        "X": -78,
+        "Y": -18
+      },
+      "End": {
+        "X": -78,
+        "Y": 49
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W81",
+      "At": {
+        "X": -78,
+        "Y": 49
+      },
+      "End": {
+        "X": -8,
+        "Y": 49
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W82",
+      "At": {
+        "X": -81,
+        "Y": -18
+      },
+      "End": {
+        "X": -81,
+        "Y": 59
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W83",
+      "At": {
+        "X": -81,
+        "Y": 59
+      },
+      "End": {
+        "X": -8,
+        "Y": 59
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W84",
+      "At": {
+        "X": 2,
+        "Y": -12
+      },
+      "End": {
+        "X": 40,
+        "Y": -12
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W85",
+      "At": {
+        "X": 40,
+        "Y": -12
+      },
+      "End": {
+        "X": 40,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W86",
+      "At": {
+        "X": 2,
+        "Y": -2
+      },
+      "End": {
+        "X": 37,
+        "Y": -2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W87",
+      "At": {
+        "X": 37,
+        "Y": -2
+      },
+      "End": {
+        "X": 37,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W88",
+      "At": {
+        "X": 2,
+        "Y": 8
+      },
+      "End": {
+        "X": 34,
+        "Y": 8
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W89",
+      "At": {
+        "X": 34,
+        "Y": 8
+      },
+      "End": {
+        "X": 34,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W90",
+      "At": {
+        "X": 2,
+        "Y": 18
+      },
+      "End": {
+        "X": 31,
+        "Y": 18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W91",
+      "At": {
+        "X": 31,
+        "Y": 18
+      },
+      "End": {
+        "X": 31,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W92",
+      "At": {
+        "X": 2,
+        "Y": 28
+      },
+      "End": {
+        "X": 28,
+        "Y": 28
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W93",
+      "At": {
+        "X": 28,
+        "Y": 28
+      },
+      "End": {
+        "X": 28,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W94",
+      "At": {
+        "X": 2,
+        "Y": 38
+      },
+      "End": {
+        "X": 25,
+        "Y": 38
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W95",
+      "At": {
+        "X": 25,
+        "Y": 38
+      },
+      "End": {
+        "X": 25,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W96",
+      "At": {
+        "X": 2,
+        "Y": 48
+      },
+      "End": {
+        "X": 22,
+        "Y": 48
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W97",
+      "At": {
+        "X": 22,
+        "Y": 48
+      },
+      "End": {
+        "X": 22,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W98",
+      "At": {
+        "X": 2,
+        "Y": 58
+      },
+      "End": {
+        "X": 19,
+        "Y": 58
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W99",
+      "At": {
+        "X": 19,
+        "Y": 58
+      },
+      "End": {
+        "X": 19,
+        "Y": -18
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G3",
+      "At": {
+        "X": -8,
+        "Y": -9
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G4",
+      "At": {
+        "X": 2,
+        "Y": 60
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 0,
+      "Closed": false
+    }
+  ],
+  "Channels": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ]
+}

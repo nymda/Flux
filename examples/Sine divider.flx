@@ -1,0 +1,19 @@
+{
+  "Version": 1,
+  "Title": "Sine divider",
+  "Channels": ["V1", "RV1"],
+  "StepsPerDiv": 200,
+  "Parts": [
+    {"Kind":"sine", "ID":"V1", "At":{"X":-7,"Y":0}, "Turn":1, "Value":5, "Frequency":100},
+    {"Kind":"pot", "ID":"RV1", "At":{"X":0,"Y":0}, "Turn":1, "Mirrored":true, "Value":10000, "Wiper":0.35},
+    {"Kind":"R", "ID":"R1", "At":{"X":6,"Y":2}, "Turn":1, "Value":10000},
+    {"Kind":"ground", "ID":"G1", "At":{"X":0,"Y":4}},
+    {"Kind":"wire", "ID":"W1", "At":{"X":-7,"Y":-2}, "End":{"X":-7,"Y":-4}},
+    {"Kind":"wire", "ID":"W2", "At":{"X":-7,"Y":-4}, "End":{"X":0,"Y":-4}},
+    {"Kind":"wire", "ID":"W3", "At":{"X":0,"Y":-4}, "End":{"X":0,"Y":-2}},
+    {"Kind":"wire", "ID":"W4", "At":{"X":2,"Y":0}, "End":{"X":6,"Y":0}},
+    {"Kind":"wire", "ID":"W5", "At":{"X":0,"Y":2}, "End":{"X":0,"Y":4}},
+    {"Kind":"wire", "ID":"W6", "At":{"X":-7,"Y":4}, "End":{"X":6,"Y":4}},
+    {"Kind":"wire", "ID":"W7", "At":{"X":-7,"Y":2}, "End":{"X":-7,"Y":4}}
+  ]
+}

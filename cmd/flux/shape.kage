@@ -1,0 +1,14 @@
+//kage:unit pixels
+
+package main
+
+// Signed distance to a rounded rectangle. A circle is a box with equal
+// radii and half-extents; a round-capped line is a rotated, elongated box.
+func Fragment(_ vec4, p vec2, color vec4, shape vec4) vec4 {
+	q := abs(p) - shape.xy + shape.z
+	d := length(max(q, vec2(0))) + min(max(q.x, q.y), 0.0) - shape.z
+	if shape.w > 0 {
+		d = abs(d) - shape.w * 0.5
+	}
+	return vec4(color.rgb, 1) * (color.a * clamp(0.5-d, 0.0, 1.0))
+}

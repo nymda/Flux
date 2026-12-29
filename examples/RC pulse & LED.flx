@@ -1,0 +1,286 @@
+{
+  "Version": 1,
+  "Title": "RC pulse \u0026 LED",
+  "Parts": [
+    {
+      "Kind": "pulse",
+      "ID": "V1",
+      "At": {
+        "X": -12,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 5,
+      "Closed": false
+    },
+    {
+      "Kind": "switch",
+      "ID": "S1",
+      "At": {
+        "X": -8,
+        "Y": -5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": true
+    },
+    {
+      "Kind": "R",
+      "ID": "R1",
+      "At": {
+        "X": -2,
+        "Y": -5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 1000,
+      "Closed": false
+    },
+    {
+      "Kind": "C",
+      "ID": "C1",
+      "At": {
+        "X": 3,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0.0000022,
+      "Closed": false
+    },
+    {
+      "Kind": "R",
+      "ID": "R2",
+      "At": {
+        "X": 8,
+        "Y": -5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 680,
+      "Closed": false
+    },
+    {
+      "Kind": "LED",
+      "ID": "D1",
+      "At": {
+        "X": 12,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 2,
+      "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G1",
+      "At": {
+        "X": 0,
+        "Y": 5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W1",
+      "At": {
+        "X": -10,
+        "Y": -5
+      },
+      "End": {
+        "X": -12,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W2",
+      "At": {
+        "X": -6,
+        "Y": -5
+      },
+      "End": {
+        "X": -4,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W3",
+      "At": {
+        "X": 0,
+        "Y": -5
+      },
+      "End": {
+        "X": 6,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W5",
+      "At": {
+        "X": 3,
+        "Y": -5
+      },
+      "End": {
+        "X": 3,
+        "Y": -2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W6",
+      "At": {
+        "X": 10,
+        "Y": -5
+      },
+      "End": {
+        "X": 12,
+        "Y": -5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W7",
+      "At": {
+        "X": -12,
+        "Y": 2
+      },
+      "End": {
+        "X": -12,
+        "Y": 5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W8",
+      "At": {
+        "X": -12,
+        "Y": 5
+      },
+      "End": {
+        "X": 12,
+        "Y": 5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W9",
+      "At": {
+        "X": 3,
+        "Y": 2
+      },
+      "End": {
+        "X": 3,
+        "Y": 5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W10",
+      "At": {
+        "X": 12,
+        "Y": 2
+      },
+      "End": {
+        "X": 12,
+        "Y": 5
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W11",
+      "At": {
+        "X": -12,
+        "Y": -5
+      },
+      "End": {
+        "X": -12,
+        "Y": -2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W12",
+      "At": {
+        "X": 12,
+        "Y": -5
+      },
+      "End": {
+        "X": 12,
+        "Y": -2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    }
+  ],
+  "Channels": [
+    "V1",
+    "C1",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ]
+}

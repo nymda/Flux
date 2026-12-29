@@ -1,0 +1,81 @@
+package main
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestCopyPasteSelection(t *testing.T) {
+	a := selectionFixture()
+	gesture(a, point{-8, -2}, point{3, 2}, false)
+	original := a.clone()
+	a.copySelection()
+	if len(a.clipboard) != 3 {
+		t.Fatal("wrong selected set")
+	}
+	a.startPaste()
+	a.rotate()
+	if a.tool != "paste" || !reflect.DeepEqual(original, a.board) {
+		t.Fatal("preview edited the board")
+	}
+	a.choose("select")
+	a.startPaste()
+	a.rotate()
+	atGrid(a, point{-9, 0})
+	a.canvasClick(false)
+	n := len(original.Parts)
+	if len(a.group) != 3 || len(a.Parts) != n+3 || a.tool != "select" || a.Channels != original.Channels {
+		t.Fatal("paste did not select the copy")
+	}
+	if !reflect.DeepEqual(a.Parts[:n], original.Parts) {
+		t.Fatal("original objects changed")
+	}
+	for i, p := range a.Parts {
+		if a.index(p.ID) != i {
+			t.Fatalf("duplicate ID %s", p.ID)
+		}
+	}
+	wire := a.Parts[n+2]
+	if wire.At != a.Parts[n].pins()[1] || wire.End != a.Parts[n+1].pins()[0] {
+		t.Fatal("rotated wires disconnected")
+	}
+	after := a.clone()
+	a.restore(false)
+	if !reflect.DeepEqual(a.board, original) {
+		t.Fatal("paste not undone in one operation")
+	}
+	a.restore(true)
+	if !reflect.DeepEqual(a.board, after) {
+		t.Fatal("redo failed")
+	}
+	a.startPaste()
+	a.pasteAt(point{1, 5})
+	if a.Parts[n+3].Turn != 0 || a.Parts[n+3].ID == "R3" {
+		t.Fatal("clipboard mutated by prior paste")
+	}
+}
+
+func TestClipboardAcrossCircuits(t *testing.T) {
+	a := &app{}
+	a.open(example(5))
+	a.Parts[a.index("D1")].LEDColor = "#55EE00"
+	all := map[int]bool{}
+	for i := range a.Parts {
+		all[i] = true
+	}
+	a.selectSet(all, 0)
+	a.copySelection()
+	a.remove()
+	a.open(example(3))
+	a.startPaste()
+	a.pasteAt(point{4, -2})
+	a.once()
+	if a.fault != nil || a.Parts[a.index("D1")].ledColor() != "#55EE00" || a.readings[a.index("D1")].alpha == 0 {
+		t.Fatal("copied circuit failed", a.fault)
+	}
+	a.Parts = make([]part, maxParts-1)
+	a.startPaste()
+	if a.tool == "paste" || len(a.Parts) != maxParts-1 {
+		t.Fatal("accepted partial paste")
+	}
+}
