@@ -1,6 +1,9 @@
 package main
 
-import "flux/sim"
+import (
+	"flux/sim"
+	"strconv"
+)
 
 const stepsPerTick = 10
 const maxBatch = stepsPerTick * 3
@@ -13,12 +16,14 @@ type sample [channelCount]float64
 // to the circuit to the worker; receiving the result gives it back to Update.
 // The renderer reads only the last completed measurements.
 type batch struct {
+	trigger  *scopeTrigger
 	net      simulation
 	channels channels
 	steps    int
 }
 
 type result struct {
+	hit      *scopeTrigger
 	owner    *sim.Circuit
 	channels channels
 	data     [maxBatch]sample
@@ -28,6 +33,14 @@ type result struct {
 
 func (b batch) solve() result {
 	r := result{owner: b.net.Circuit, channels: b.channels}
+	// Compare consecutive accepted samples, including across batch boundaries.
+	// Before the first solve there is no valid reference sample.
+	t := b.trigger
+	valid := t != nil && b.net.Time() > 0
+	var prev float64
+	if valid {
+		prev = b.net.volts(b.channels[t.ch])
+	}
 	for i := 0; i < b.steps; i++ {
 		if r.err = b.net.Step(); r.err != nil {
 			break
@@ -38,6 +51,14 @@ func (b batch) solve() result {
 			}
 		}
 		r.count++
+		if t != nil {
+			v := r.data[i][t.ch]
+			if valid && t.crossed(prev, v) {
+				r.hit = t
+				break
+			}
+			prev, valid = v, true
+		}
 	}
 	return r
 }
@@ -65,6 +86,7 @@ func (w *worker) close() {
 }
 
 type reading struct {
+	moving             bool
 	volts, amps, power float64
 	positive, negative float64
 	hasCurrent         bool
@@ -74,29 +96,71 @@ type reading struct {
 func (a *app) measure() {
 	s := a.sim
 	a.seconds = s.Time()
+	var elapsed float64
+	if s.flow != nil {
+		elapsed = s.flow.update(s.Circuit)
+	}
 	for i, p := range a.Parts {
 		r := &a.readings[i]
 		before := *r
 		id := a.prefix + p.ID
+		if p.Kind != "wire" {
+			a.measureLeads(p, id, elapsed)
+		}
 		r.volts = s.volts(id)
 		r.amps, r.hasCurrent = s.Current(id, 0)
 		r.power, _ = s.Power(id)
-		if p.Kind == "ammeter" {
+		if block := s.outputs[id]; block != nil {
+			r.positive = s.volts(block.positive)
+			r.negative = s.volts(block.negative)
+			out := block.pins[block.outIndex]
+			r.amps, r.hasCurrent = out.amps, out.known
+			for j, pin := range block.pins {
+				r.power += pin.amps * (s.volts(block.ids[j]) - r.negative)
+			}
+		}
+		if p.Kind == "wire" && s.flow != nil {
+			moving := false
+			spans := s.flow.spans[id]
+			if len(spans) > 0 {
+				r.amps, r.hasCurrent = spans[0].amps, spans[0].known
+			}
+			for _, span := range spans {
+				moving = moving || span.moving()
+			}
+			if moving || before.moving {
+				a.indicatorsChanged = true
+			}
+			r.moving = moving
+		}
+		if p.Kind == "nodeMeter" {
 			r.amps = s.nodeFlow(id)
 		}
-		if (p.Kind == "voltmeter" && before.volts != r.volts) || (p.Kind == "ammeter" && before.amps != r.amps) {
+		if (p.isVoltmeter() && before.volts != r.volts) || ((p.Kind == "ammeter" || p.Kind == "nodeMeter") && before.amps != r.amps) {
 			a.indicatorsChanged = true
 		}
 		if p.Kind == "opamp" {
 			r.positive, _ = s.PinVoltage(id, 3)
 			r.negative, _ = s.PinVoltage(id, 4)
 		}
-		if p.Kind == "LED" {
-			alpha := s.ledAlpha(id)
-			if alpha != r.alpha {
-				a.indicatorsChanged = true
+		switch m := s.models[id].(type) {
+		case *sim.LED:
+			r.alpha = s.ledAlpha(id)
+		case *sim.Lamp:
+			r.alpha = uint8(255*m.Brightness() + .5)
+		case *sim.Relay:
+			r.alpha = 0
+			if m.Picked() {
+				r.alpha = 255
 			}
-			r.alpha = alpha
+		case *sim.SparkGap:
+			r.alpha = 0
+			if m.Conducting() {
+				r.alpha = 255
+			}
+		}
+		if before.alpha != r.alpha {
+			a.indicatorsChanged = true
 		}
 		if i == a.selected && before != *r {
 			a.readingChanged = true
@@ -122,6 +186,12 @@ func (a *app) accept(r result) {
 		return
 	}
 	if r.channels == a.scopeIDs() {
+		if r.hit != nil && r.hit == a.armed {
+			a.running, a.redraw = false, true
+			a.pending, a.manual = 0, 0
+			a.armed, a.triggered = nil, true
+			a.info("Triggered on CH " + strconv.Itoa(r.hit.ch+1) + " at " + eng(r.owner.Time(), "s") + " - simulation paused")
+		}
 		size := len(a.history)
 		for _, sample := range r.data[:r.count] {
 			if a.Channels != (channels{}) {
@@ -175,9 +245,23 @@ func (a *app) applyInputs(b board, prefix string) {
 		case "pot":
 			m := a.sim.models[id].(*sim.Potentiometer)
 			m.Ohms, m.Position = p.Value, p.Wiper
+		case "photoresistor":
+			m := a.sim.models[id].(*sim.Photoresistor)
+			m.OhmsAt10Lux, m.Lux = p.Value, p.Lux
+		case "photodiode":
+			m := a.sim.models[id].(*sim.Photodiode)
+			m.AmpsAt1000Lux, m.Lux = p.Value, p.Lux
+		case "thermistor":
+			m := a.sim.models[id].(*sim.Thermistor)
+			m.OhmsAt25C, m.Celsius = p.Value, p.Celsius
+		case "sparkGap":
+			a.sim.models[id].(*sim.SparkGap).BreakdownVolts = p.Value
 		case "sine":
 			v := a.sim.models[id].(*sim.SineSource)
 			v.PeakVolts, v.Hertz = p.Value, p.Frequency
+		case "pulse":
+			v := a.sim.models[id].(*sim.PulseSource)
+			v.HighVolts, v.Hertz = p.Value, p.Frequency
 		}
 	}
 }
@@ -188,7 +272,11 @@ func (a *app) submit(n int) {
 		a.applyInputs(a.document(), "")
 		a.inputsChanged = false
 	}
-	job := batch{a.sim, a.scopeIDs(), n}
+	job := batch{net: a.sim, channels: a.scopeIDs(), steps: n, trigger: a.armed}
+	if a.triggered {
+		a.triggered = false
+		a.redraw = true
+	}
 	if a.worker == nil {
 		// Deterministic startup and headless editor tests.
 		a.accept(job.solve())

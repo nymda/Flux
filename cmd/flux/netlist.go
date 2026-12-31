@@ -11,9 +11,11 @@ import (
 // Each chip has its own namespace, but its pins are ideal wire connections
 // and all levels share the same ground, solver, state and clock.
 type netlist struct {
+	flow       flowBuilder
+	outputs    map[string]*blockSignals
 	components []sim.Component
 	models     map[string]sim.Component
-	ammeters   []string
+	nodeMeters []string
 	source     sim.Component
 	grounded   bool
 }
@@ -22,19 +24,21 @@ func (b board) build() (simulation, error) {
 	if err := b.validateTree(0); err != nil {
 		return simulation{}, err
 	}
-	n := netlist{models: make(map[string]sim.Component)}
+	n := netlist{models: make(map[string]sim.Component), outputs: map[string]*blockSignals{}}
+	n.flow.init()
 	n.expand(b, "")
 	ref := ""
 	if !n.grounded && n.source != nil {
 		src := n.source.Definition()
 		ref = src.ID
 		n.components = append(n.components, sim.NewWire(ref+"@reference", src.Nodes[1], sim.Ground))
+		n.flow.link(src.Nodes[1], sim.Ground, nil)
 	}
 	c, err := sim.New(dt, n.components...)
 	if err != nil {
 		return simulation{}, err
 	}
-	return simulation{Circuit: c, models: n.models, autoRef: ref, meters: n.meterPins()}, nil
+	return simulation{Circuit: c, models: n.models, autoRef: ref, meters: n.meterPins(), flow: n.flow.compile(n.components), outputs: n.outputs}, nil
 }
 
 func (b board) validateTree(depth int) error {
@@ -50,7 +54,7 @@ func (b board) validateTree(depth int) error {
 			return fmt.Errorf("invalid or duplicate part ID %q", p.ID)
 		}
 		ids[p.ID] = true
-		if p.Kind == "sine" && p.Frequency*dt >= .5 {
+		if (p.Kind == "sine" || p.Kind == "pulse") && p.Frequency*dt >= .5 {
 			return fmt.Errorf("%s: frequency must be below %s", p.ID, eng(.5/dt, "Hz"))
 		}
 		if p.Chip != nil {
@@ -96,6 +100,11 @@ func (n *netlist) expand(b board, prefix string) {
 		id := prefix + p.ID
 		n.models[id] = m
 		n.components = append(n.components, m)
+		if p.Kind == "ground" {
+			pin := make([]wireSpan, 1)
+			n.flow.f.links[id] = pin
+			n.flow.link(prefix+p.At.node(), sim.Ground, &pin[0])
+		}
 		switch p.Kind {
 		case "ground", "power":
 			n.grounded = true
@@ -103,8 +112,8 @@ func (n *netlist) expand(b board, prefix string) {
 			if n.source == nil {
 				n.source = m
 			}
-		case "ammeter":
-			n.ammeters = append(n.ammeters, id)
+		case "nodeMeter":
+			n.nodeMeters = append(n.nodeMeters, id)
 		}
 	}
 	for _, p := range b.Parts {
@@ -113,17 +122,57 @@ func (n *netlist) expand(b board, prefix string) {
 			child := prefix + p.ID + "/"
 			n.expand(*p.Chip, child)
 			pins := p.pins()
+			var block *blockSignals
+			var links []wireSpan
+			if p.analogBlock() {
+				block = &blockSignals{ids: make([]string, len(pins)), pins: make([]wireSpan, len(pins))}
+				n.outputs[prefix+p.ID] = block
+				links = block.pins
+			} else {
+				links = make([]wireSpan, len(pins))
+			}
+			n.flow.f.links[prefix+p.ID] = links
+			timer := p.is555()
 			for i, port := range p.Chip.ports() {
-				n.components = append(n.components, sim.NewWire(child+"@"+port.ID, prefix+pins[i].node(), child+port.pins()[0].node()))
+				a, b := prefix+pins[i].node(), child+port.pins()[0].node()
+				n.components = append(n.components, sim.NewWire(child+"@"+port.ID, a, b))
+				id := child + port.ID
+				n.flow.f.links[id] = links[i : i+1]
+				n.flow.link(a, b, &links[i])
+				if block != nil {
+					block.ids[i] = id
+					if timer {
+						switch {
+						case port.Side == "L" && port.Number == 1:
+							block.negative = id
+						case port.Side == "L" && port.Number == 3:
+							block.output, block.outIndex = id, i
+						case port.Side == "R" && port.Number == 1:
+							block.positive = id
+						}
+						continue
+					}
+					switch port.Side {
+					case "R":
+						block.output, block.outIndex = id, i
+					case "T":
+						block.positive = id
+					case "B":
+						block.negative = id
+					}
+				}
 			}
 		case "wire":
 			// A pin or endpoint on a segment creates a junction. Plain
 			// crossings of wire interiors stay separate.
+			cuts := []point{p.At, p.End}
 			for q := range points {
 				if q != p.At && q != p.End && p.touches(q) {
+					cuts = append(cuts, q)
 					n.components = append(n.components, sim.NewWire(prefix+p.ID+"@"+q.node(), prefix+p.At.node(), prefix+q.node()))
 				}
 			}
+			n.flow.wire(prefix, p, cuts)
 		}
 	}
 }
@@ -137,7 +186,7 @@ type terminal struct {
 // assigns floating references. Those simplifications do not make two
 // distinct physical nets the same measuring point.
 func (n *netlist) meterPins() map[string][]terminal {
-	if len(n.ammeters) == 0 {
+	if len(n.nodeMeters) == 0 {
 		return nil
 	}
 	parent := map[string]string{}
@@ -170,7 +219,7 @@ func (n *netlist) meterPins() map[string][]terminal {
 		}
 	}
 	out := map[string][]terminal{}
-	for _, id := range n.ammeters {
+	for _, id := range n.nodeMeters {
 		out[id] = byNode[root(n.models[id].Definition().Nodes[0])]
 	}
 	return out

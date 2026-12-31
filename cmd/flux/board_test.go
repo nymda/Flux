@@ -11,7 +11,7 @@ func example(i int) board {
 	if i == 3 {
 		return blank()
 	}
-	name := []string{startupExample, "RC low-pass.flx", "NPN driver.flx", "", "Op-amp gain x2.flx", "XOR & LED.flx", "Sine divider.flx", "Nested divider.flx", "CMOS NAND.flx"}[i]
+	name := []string{startupExample, "RC low-pass.flx", "NPN driver.flx", "", "Op-amp gain x2.flx", "XOR & LED.flx", "Sine divider.flx", "Nested divider.flx", "CMOS NAND.flx", "Relay lamps.flx", "555 astable.flx"}[i]
 	b, err := readExample(examples.Files, name)
 	if err != nil {
 		panic(err)

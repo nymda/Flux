@@ -11,6 +11,10 @@ func units(base string) []string {
 	switch base {
 	case "V":
 		return []string{"kV", "V", "mV", "uV", "nV", "pV"}
+	case "A":
+		return []string{"A", "mA", "uA", "nA", "pA"}
+	case "W":
+		return []string{"kW", "W", "mW", "uW"}
 	case "F":
 		return []string{"F", "mF", "uF", "nF", "pF"}
 	case "H":
@@ -38,8 +42,14 @@ type quantity struct {
 	unit, base string
 }
 
-func (p part) field(frequency bool) quantity {
-	if frequency {
+func (p part) field(second bool) quantity {
+	if second {
+		switch p.Kind {
+		case "transformer":
+			return quantity{p.SecondaryTurns, "", "turns"}
+		case "lamp":
+			return quantity{p.Watts, p.PowerUnit, "W"}
+		}
 		return quantity{p.Frequency, p.FrequencyUnit, "Hz"}
 	}
 	return quantity{p.Value, p.Unit, library[p.Kind].unit}
@@ -95,8 +105,8 @@ func (q quantity) parseInput(raw string) (quantity, error) {
 
 func (a *app) changeUnit(unit string) {
 	a.unitMenu = false
-	q := a.Parts[a.selected].field(a.frequencyMenu)
-	a.frequencyMenu = false
+	q := a.Parts[a.selected].field(a.secondUnitMenu)
+	a.secondUnitMenu = false
 	old := q.displayUnit()
 	if old == unit {
 		return
@@ -109,17 +119,26 @@ func (a *app) changeUnit(unit string) {
 func (a *app) applyQuantity(q quantity) bool {
 	p := &a.Parts[a.selected]
 	candidate := *p
-	if q.base == "Hz" {
+	switch q.base {
+	case "turns":
+		candidate.SecondaryTurns = q.value
+	case "W":
+		candidate.Watts, candidate.PowerUnit = q.value, q.unit
+	case "Hz":
 		if !(q.value > 0 && q.value*dt < .5) {
 			a.info("Frequency must be positive and below " + eng(.5/dt, "Hz") + ". Esc cancels.")
 			return false
 		}
 		candidate.Frequency, candidate.FrequencyUnit = q.value, q.unit
-	} else {
+	default:
 		candidate.Value, candidate.Unit = q.value, q.unit
 	}
 	if math.IsNaN(q.value) || math.IsInf(q.value, 0) || candidate.model().Validate() != nil {
-		a.info("Value outside the valid range. Esc cancels.")
+		if p.Kind == "transformer" {
+			a.info("Enter 1 to 100000 whole turns. Esc cancels.")
+		} else {
+			a.info("Value outside the valid range. Esc cancels.")
+		}
 		return false
 	}
 	a.notice = 0
@@ -128,7 +147,7 @@ func (a *app) applyQuantity(q quantity) bool {
 	}
 	a.remember(a.clone())
 	*p = candidate
-	if (p.Kind == "sine" || p.Kind == "pot") && a.fault == nil {
+	if (p.Kind == "sine" || p.Kind == "pulse" || p.hasSlider()) && a.fault == nil {
 		a.inputsChanged, a.redraw = true, true
 	} else {
 		a.rebuild()
@@ -142,12 +161,15 @@ func (a *app) valueControl(dst *screen, q quantity, r rect) {
 	field := "value"
 	if base == "Hz" {
 		field = "frequency"
+	} else if base == "turns" || base == "W" {
+		field = "secondary"
 	}
-	if base != "" {
+	if len(units(base)) > 0 {
+		second := field != "value"
 		r.w -= 72
 		button := rect{r.x + r.w + 5, r.y, 67, r.h}
 		c := border
-		if a.action(button, "Change "+field+" unit", func() { a.unitMenu, a.frequencyMenu = true, base == "Hz" }) || a.unitMenu && a.frequencyMenu == (base == "Hz") {
+		if a.action(button, "Change "+field+" unit", func() { a.unitMenu, a.secondUnitMenu = true, second }) || a.unitMenu && a.secondUnitMenu == second {
 			c = blue
 		}
 		frame(dst, button, 7, bg, c)
@@ -180,11 +202,11 @@ func (a *app) valueControl(dst *screen, q quantity, r rect) {
 
 func (a *app) unitDropdown(dst *screen) {
 	a.targets = a.targets[:0]
-	q := a.Parts[a.selected].field(a.frequencyMenu)
+	q := a.Parts[a.selected].field(a.secondUnitMenu)
 	list := units(q.base)
 	x, y := a.w-right+109, header+183
-	if a.frequencyMenu {
-		y += frequencyOffset
+	if a.secondUnitMenu {
+		y += secondFieldOffset
 	}
 	frame(dst, rect{x, y, 75, 8 + len(list)*30}, 7, bar, border)
 	for i, u := range list {

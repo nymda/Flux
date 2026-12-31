@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"math"
 
@@ -10,6 +11,10 @@ import (
 // The library, inspector, placement preview, and schematic use the same
 // symbols. A local drawing unit is one grid interval.
 func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) {
+	leadPainter{}.symbol(dst, p, x, y, u, c, lead, alpha)
+}
+
+func (paint leadPainter) symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) {
 	w := float32(2.3)
 	if u < 13 {
 		w = 1.55
@@ -36,21 +41,35 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 		cx, cy := pos(a, b)
 		disk(dst, cx, cy, float32(r*u), 0, c)
 	}
-	leads := func(d float64) { draw(lead, -2, 0, -d, 0); draw(lead, d, 0, 2, 0) }
+	pin := func(a, b, innerX, innerY float64) {
+		px, py := pos(a, b)
+		bx, by := pos(innerX, innerY)
+		q := p.At.add(p.orientation().apply(point{int(a), int(b)}))
+		paint.draw(dst, q, px, py, bx, by, w, lead)
+	}
+	leads := func(d float64) { pin(-2, 0, -d, 0); pin(2, 0, d, 0) }
+	if p.Kind == "photoresistor" || p.Kind == "photodiode" {
+		for _, a := range [...]float64{-.62, .04} {
+			l(a-.53, -1.41, a, -.83)
+			l(a-.32, -.87, a, -.83, a-.02, -1.15)
+		}
+	}
 	switch p.Kind {
-	case "label", "probe", "ammeter", "voltmeter", "port":
+	case "label", "probe", "ammeter", "nodeMeter", "voltmeter", "nodeVoltmeter", "nodeProbe", "port":
 		s := "T"
 		switch p.Kind {
-		case "probe":
+		case "probe", "nodeProbe":
 			s = "CH"
-		case "ammeter":
+		case "ammeter", "nodeMeter":
 			s = "A"
-		case "voltmeter":
+		case "voltmeter", "nodeVoltmeter":
 			s = "V"
 		case "port":
 			s = "P"
 		}
-		if p.Kind != "label" {
+		if p.twoPinMeter() {
+			leads(1.25)
+		} else if p.Kind != "label" {
 			draw(lead, 0, .95, 0, 1.85)
 		}
 		frame(dst, rect{x - 12, y - 8, 24, 16}, 4, panel, c)
@@ -66,12 +85,16 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 		dot(-.6, -.6, .22)
 	case "wire":
 		icon(dst, "wire", x, y, c)
-	case kindResistor:
+	case kindResistor, "photoresistor", "thermistor":
 		leads(1.3)
 		l(-1.3, 0, -1.08, -.4, -.65, .4, -.22, -.4, .22, .4, .65, -.4, 1.08, .4, 1.3, 0)
+		if p.Kind == "thermistor" {
+			l(-1.15, .82, -.7, .82, .7, -.82)
+			l(.78, -.75, 1.16, -.75)
+		}
 	case "pot":
 		leads(1)
-		draw(lead, 0, 2, 0, 1)
+		pin(0, 2, 0, 1)
 		disk(dst, float32(x), float32(y), float32(u), w, c)
 		sin, cos := math.Sincos(math.Pi * p.Wiper)
 		l(0, 1, 0, 0, -cos, -sin)
@@ -91,6 +114,49 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 				segment(dst, px, py, nx, ny, w, c)
 				px, py = nx, ny
 			}
+		}
+	case "transformer":
+		for _, side := range [...]float64{-1, 1} {
+			pin(2*side, -1, .94*side, -1)
+			pin(2*side, 1, .94*side, 1)
+			dot(1.17*side, -.75, .1)
+			l(.14*side, -1.12, .14*side, 1.12)
+			px, py := pos(.94*side, -1)
+			for j := range 4 {
+				for k := 1; k <= 10; k++ {
+					t := math.Pi * float64(k) / 10
+					nx, ny := pos(side*(.94-.54*math.Sin(t)), -.75+.5*float64(j)-.25*math.Cos(t))
+					segment(dst, px, py, nx, ny, w, c)
+					px, py = nx, ny
+				}
+			}
+		}
+	case "relay":
+		pin(-2, -1, -.86, -1)
+		pin(-2, 1, -.86, 1)
+		l(-.86, -1, -.86, -.67)
+		l(-.86, 1, -.86, .67)
+		l(-1.21, -.67, -.51, -.67, -.51, .67, -1.21, .67, -1.21, -.67)
+		l(-.51, 0, -.29, 0)
+		pin(0, 2, 0, 0)
+		dot(0, 0, .12)
+		for _, v := range [...]float64{-1, 1} {
+			pin(2, v, 1.15, v)
+			dot(1.15, v, .13)
+		}
+		if alpha > 0 {
+			l(0, 0, 1.15, 1)
+		} else {
+			l(0, 0, 1.15, -1)
+		}
+	case "sparkGap":
+		leads(.48)
+		for _, side := range [...]float64{-1, 1} {
+			l(.48*side, -.64, .48*side, .64)
+			dot(.38*side, 0, .17)
+		}
+		if alpha > 0 {
+			draw(gold, -.32, 0, .03, -.28, -.06, .26, .32, 0)
 		}
 	case "pulse", kindDCSource, "sine":
 		leads(.94)
@@ -128,13 +194,29 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 			l(-.86, 0, .68, -.74)
 		}
 	case "ground":
-		draw(lead, 0, 0, 0, .85)
+		pin(0, 0, 0, .85)
 		l(-.65, .85, .65, .85)
 		l(-.42, 1.12, .42, 1.12)
 		l(-.18, 1.39, .18, 1.39)
 	case "power":
-		draw(lead, 0, 0, 0, -.85)
+		pin(0, 0, 0, -.85)
 		l(-.55, -.85, .55, -.85, 0, -1.5, -.55, -.85)
+	case "lamp":
+		leads(.9)
+		r := float32(.9 * u)
+		if alpha > 0 {
+			glow := rgb(0xffcf62)
+			glow.A = alpha
+			disk(dst, float32(x), float32(y), r, 0, glow)
+		}
+		disk(dst, float32(x), float32(y), r, w, c)
+		filament := c
+		if alpha > 0 {
+			filament = ink{R: 255, G: 255, B: 255 - alpha/3, A: 255}
+		}
+		l(-.9, 0, -.68, 0, -.48, .26)
+		l(.9, 0, .68, 0, .48, .26)
+		draw(filament, -.48, .26, -.32, -.26, -.16, .19, 0, -.26, .16, .19, .32, -.26, .48, .26)
 	case "LED":
 		leads(.78)
 		r := float32(.78 * u)
@@ -146,18 +228,19 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 		}
 		disk(dst, float32(x), float32(y), r, w, c)
 	case "ideal", "opamp", "comparator":
-		draw(lead, -2, -1, -1.3, -1)
-		draw(lead, -2, 1, -1.3, 1)
-		draw(lead, 1.35, 0, 2, 0)
+		pin(-2, -1, -1.3, -1)
+		pin(-2, 1, -1.3, 1)
+		pin(2, 0, 1.35, 0)
 		l(-1.3, -1.55, 1.35, 0, -1.3, 1.55, -1.3, -1.55)
 		l(-1.09, -.84, -.68, -.84)
 		l(-.885, -1.045, -.885, -.635)
 		l(-1.09, .84, -.68, .84)
 		if p.Kind == "comparator" {
 			l(-.57, .26, -.12, .26, -.12, -.26, .32, -.26)
-		} else if p.Kind == "opamp" {
-			draw(lead, 0, -2, 0, -.79)
-			draw(lead, 0, .79, 0, 2)
+		}
+		if p.Kind == "opamp" || p.Chip != nil {
+			pin(0, -2, 0, -.79)
+			pin(0, 2, 0, .79)
 		} else if p.Kind == "ideal" {
 			l(-.15, 0, -.4, -.22, -.61, -.18, -.67, 0, -.61, .18, -.4, .22, .1, -.22, .31, -.18, .37, 0, .31, .18, .1, .22, -.15, 0)
 		}
@@ -177,8 +260,8 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 			case "AND", "NAND":
 				edge = 1.24
 			}
-			draw(lead, 0, -reach, 0, -edge)
-			draw(lead, 0, edge, 0, reach)
+			pin(0, -reach, 0, -edge)
+			pin(0, reach, 0, edge)
 		}
 		curve := func(ax, ay, bx, by, cx, cy float64) {
 			px, py := pos(ax, ay)
@@ -192,17 +275,17 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 		}
 		switch p.Kind {
 		case "BUF", "NOT":
-			draw(lead, -reach, 0, -1.1, 0)
+			pin(-reach, 0, -1.1, 0)
 			l(-1.1, -1.23, tip, 0, -1.1, 1.23, -1.1, -1.23)
 		case "AND", "NAND":
-			draw(lead, -reach, -1, -1.18, -1)
-			draw(lead, -reach, 1, -1.18, 1)
+			pin(-reach, -1, -1.18, -1)
+			pin(-reach, 1, -1.18, 1)
 			l(-.2, -1.25, -1.18, -1.25, -1.18, 1.25, -.2, 1.25)
 			curve(-.2, -1.25, tip, -1.25, tip, 0)
 			curve(tip, 0, tip, 1.25, -.2, 1.25)
 		default:
-			draw(lead, -reach, -1, -1, -1)
-			draw(lead, -reach, 1, -1, 1)
+			pin(-reach, -1, -1, -1)
+			pin(-reach, 1, -1, 1)
 			curve(-1.16, -1.28, .35, -1.28, tip, 0)
 			curve(tip, 0, .35, 1.28, -1.16, 1.28)
 			curve(-1.16, -1.28, -.34, 0, -1.16, 1.28)
@@ -216,10 +299,22 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 			disk(dst, cx, cy, float32(.235*u), w, c)
 			tip += .47
 		}
-		draw(lead, tip, 0, reach, 0)
-	case "rectifier", "zener", "schottky":
+		pin(reach, 0, tip, 0)
+	case "triac", "diac":
+		leads(.62)
+		l(-.62, -.83, -.62, .83, .62, .4, -.62, 0)
+		l(.62, .83, .62, -.83, -.62, -.4, .62, 0)
+		if p.Kind == "triac" {
+			pin(1, 2, 1, 1.2)
+			l(.62, .8, 1, 1.2)
+		}
+	case "rectifier", "zener", "schottky", "photodiode", "thyristor":
 		leads(.56)
 		l(-.56, -.64, -.56, .64, .56, 0, -.56, -.64)
+		if p.Kind == "thyristor" {
+			pin(1, 2, 1, 1.06)
+			l(.56, .62, 1, 1.06)
+		}
 		switch p.Kind {
 		case "zener":
 			l(.16, -.88, .56, -.64, .56, .64, .96, .88)
@@ -229,9 +324,9 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 			l(.56, -.64, .56, .64)
 		}
 	case "NMOS", "PMOS", "NPN", "PNP":
-		draw(lead, 0, -2, 0, -1.15)
-		draw(lead, 0, 1.15, 0, 2)
-		draw(lead, -2, 0, -1, 0)
+		pin(0, -2, 0, -1.15)
+		pin(0, 2, 0, 1.15)
+		pin(-2, 0, -1, 0)
 		if p.Kind == "NMOS" || p.Kind == "PMOS" {
 			l(-1, -.8, -1, .8)
 			l(-.57, -.87, -.57, .87)
@@ -256,6 +351,44 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 	}
 }
 
+// Pin and junction counts stay unchanged across animated frames. While
+// dragging, use the preview geometry without replacing the saved counts.
+func (a *app) nodeCounts() map[point]int {
+	if !a.dragging && a.nodes != nil {
+		return a.nodes
+	}
+	nodes := map[point]int{}
+	for _, q := range a.Junctions {
+		nodes[q] = 0
+	}
+	for _, p := range a.Parts {
+		for _, q := range p.pins() {
+			nodes[q]++
+		}
+	}
+	for _, p := range a.Parts {
+		if p.Kind != "wire" {
+			continue
+		}
+		if !a.dragging && a.sim.flow != nil {
+			spans := a.sim.flow.spans[a.prefix+p.ID]
+			for j := 1; j < len(spans); j++ {
+				nodes[spans[j].from] += 2
+			}
+			continue
+		}
+		for q := range nodes {
+			if q != p.At && q != p.End && p.touches(q) {
+				nodes[q] += 2
+			}
+		}
+	}
+	if !a.dragging {
+		a.nodes = nodes
+	}
+	return nodes
+}
+
 func (a *app) drawBoard(dst *screen) {
 	r := a.canvas
 	dst = dst.SubImage(image.Rect(r.x, r.y, r.x+r.w, r.y+r.h)).(*screen)
@@ -270,31 +403,31 @@ func (a *app) drawBoard(dst *screen) {
 			}
 		}
 	}
-	nodes := map[point]int{}
-	for _, q := range a.Junctions {
-		nodes[q] = 0
-	}
-	for _, p := range a.Parts {
-		for _, q := range p.pins() {
-			nodes[q]++
-		}
+	var nodes map[point]int
+	if a.zoom > .33 {
+		nodes = a.nodeCounts()
 	}
 	for i, p := range a.Parts {
 		if p.Kind != "wire" {
 			continue
 		}
-		for q := range nodes {
-			if q != p.At && q != p.End && p.touches(q) {
-				nodes[q] += 2
-			}
-		}
-		clr := mint
+		clr := p.wireInk()
 		if a.picked(i) {
-			clr = blue
 			b, k, e := a.screen(p.At), a.screen(p.corner()), a.screen(p.End)
-			line(dst, blueBg, 8, b.X, b.Y, k.X, k.Y, e.X, e.Y)
+			line(dst, rgb(0x38558a), 8, b.X, b.Y, k.X, k.Y, e.X, e.Y)
 		}
-		a.drawWire(dst, p, clr)
+		if !a.dragging && a.sim.flow != nil && a.readings[i].moving {
+			for _, span := range a.sim.flow.spans[a.prefix+p.ID] {
+				start, end := a.screen(span.from), a.screen(span.to)
+				if span.moving() {
+					wireBands(dst, float32(start.X), float32(start.Y), float32(end.X), float32(end.Y), clr, span.phase, a.readings[i].volts)
+				} else {
+					line(dst, clr, 2.35, start.X, start.Y, end.X, end.Y)
+				}
+			}
+		} else {
+			a.drawWire(dst, p, clr)
+		}
 	}
 	for i, p := range a.Parts {
 		if p.Kind == "wire" {
@@ -310,24 +443,26 @@ func (a *app) drawBoard(dst *screen) {
 		}
 	}
 	for q, n := range nodes {
-		if a.zoom <= 0.33 {
-			continue
-		}
 		v := a.screen(q)
 		switch {
 		case n > 2:
-			circle(dst, v.X, v.Y, 5, mint)
+			circle(dst, v.X, v.Y, 5, a.junctionInk(q))
 		case n == 1:
 			circle(dst, v.X, v.Y, 4, bg)
 			ring(dst, v.X, v.Y, 4, 1.6, gold)
 		case a.tool == "wire":
-			circle(dst, v.X, v.Y, 4, mint)
+			circle(dst, v.X, v.Y, 4, a.junctionInk(q))
 		}
 	}
 	if a.selected >= 0 && a.group == nil && a.Parts[a.selected].Kind == "wire" && a.tool == "select" {
 		for _, q := range a.Parts[a.selected].pins() {
 			v := a.screen(q)
 			frame(dst, rect{v.X - 5, v.Y - 5, 11, 11}, 3, blueBg, blue)
+		}
+	}
+	if ch := a.legendAt(a.mx, a.my); ch >= 0 {
+		if i := a.index(a.Channels[ch]); i >= 0 {
+			a.highlightTrace(dst, a.Parts[i], traceColors[ch])
 		}
 	}
 	if a.boxing {
@@ -345,7 +480,7 @@ func (a *app) drawBoard(dst *screen) {
 	case "paste":
 		for _, p := range a.clipboard {
 			if p.Kind == "wire" {
-				a.drawWire(dst, p.placed(q, a.orientation), blue)
+				a.drawWire(dst, p.placed(q, a.orientation), p.wireInk())
 			}
 		}
 		for _, p := range a.clipboard {
@@ -368,6 +503,25 @@ func (a *app) drawBoard(dst *screen) {
 		a.component(dst, p, false, true, 0)
 	}
 }
+func (a *app) highlightTrace(dst *screen, p part, c ink) {
+	tint := c
+	tint.A = 48
+	if p.Kind == "wire" {
+		b, k, e := a.screen(p.At), a.screen(p.corner()), a.screen(p.End)
+		line(dst, tint, 12, b.X, b.Y, k.X, k.Y, e.X, e.Y)
+		line(dst, c, 4, b.X, b.Y, k.X, k.Y, e.X, e.Y)
+		for _, q := range []point{b, e} {
+			ring(dst, q.X, q.Y, 6, 2, c)
+		}
+		return
+	}
+	r := a.bodyBounds(p)
+	x, y := float32(r.x)+float32(r.w)/2, float32(r.y)+float32(r.h)/2
+	w, h := float32(r.w)/2+6, float32(r.h)/2+6
+	shape(dst, x, y, w, h, 7, 0, 1, 0, tint)
+	shape(dst, x, y, w, h, 7, 2.5, 1, 0, c)
+}
+
 func (a *app) drawWire(dst *screen, p part, c ink) {
 	b, k, e := a.screen(p.At), a.screen(p.corner()), a.screen(p.End)
 	line(dst, c, 2.35, b.X, b.Y, k.X, k.Y, e.X, e.Y)
@@ -385,14 +539,17 @@ func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) 
 	x, y := at.X, at.Y
 	clr, lead := white, mint
 	output := p.hasOutput() || gate != ""
-	transistor := !output && p.Kind != "pot" && len(p.pins()) == 3
+	transistor := p.Kind == "NPN" || p.Kind == "PNP" || p.Kind == "NMOS" || p.Kind == "PMOS"
+	gated := p.Kind == "thyristor" || p.Kind == "triac"
+	isolated := p.Kind == "transformer" || p.Kind == "relay"
+	photo := p.Kind == "photoresistor" || p.Kind == "photodiode"
 	vertical := (p.Turn%2 == 1) != transistor
 	if selected || ghost {
 		clr = blue
 		w, h := size(1.72), size(1.05)
 		if transistor {
 			h = size(1.56)
-		} else if p.Kind == "pot" {
+		} else if p.Kind == "pot" || gated || isolated || photo {
 			w, h = size(1.55), size(1.55)
 		} else if output {
 			w, h = size(1.74), size(1.79)
@@ -409,17 +566,17 @@ func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) 
 	if gate != "" {
 		glyph := p
 		glyph.Kind = gate
-		symbol(dst, glyph, x, y, u, clr, lead, alpha)
+		a.leadPainter(p, ghost).symbol(dst, glyph, x, y, u, clr, lead, alpha)
 		a.gateLabels(dst, p, selected, ghost)
 		return
 	}
-	symbol(dst, p, x, y, u, clr, lead, alpha)
+	a.leadPainter(p, ghost).symbol(dst, p, x, y, u, clr, lead, alpha)
 	if selected || ghost {
 		for i, q := range p.pins() {
 			v := a.screen(q)
 			circle(dst, v.X, v.Y, 4, bg)
 			ring(dst, v.X, v.Y, 4, 1.8, blue)
-			if p.Kind == "LED" || p.Kind == "pot" || p.Kind == "sine" || output {
+			if p.Kind == "LED" || p.Kind == "pot" || p.Kind == "pulse" || output || gated || isolated || p.Kind == "photodiode" {
 				dx, dy := 12, -12
 				if v.X < x {
 					dx = -dx
@@ -428,10 +585,46 @@ func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) 
 					dy = -dy
 				}
 				names := [5]string{"A", "K"}
+				switch p.Kind {
+				case "thyristor":
+					names = [5]string{"A", "K", "G"}
+				case "triac":
+					names = [5]string{"MT2", "MT1", "G"}
+				case "transformer":
+					names = [5]string{"P1", "P2", "S1", "S2"}
+				case "relay":
+					names = [5]string{"A1", "A2", "COM", "NC", "NO"}
+				}
+				if p.Kind == "relay" && i == 2 {
+					// COM sits between the other contacts, outside the body.
+					d := q.sub(p.At)
+					dx, dy = 20, 14
+					if d.X != 0 {
+						dx = 10 * d.X
+					} else {
+						dy = 7 * d.Y
+					}
+				} else if isolated || gated {
+					// Keep labels clear of the usual straight wire extensions.
+					d := q.sub(p.At)
+					if abs(d.X) == 2 {
+						dx = -d.X * 6
+						dy = 13
+						if d.Y <= 0 {
+							dy = -13
+						}
+					} else {
+						dx = 19
+						if d.X < 0 {
+							dx = -19
+						}
+						dy = -d.Y * 5
+					}
+				}
 				if p.Kind == "pot" {
 					names = [5]string{"A", "W", "B"}
 				}
-				if p.Kind == "sine" {
+				if p.Kind == "pulse" {
 					names = [5]string{"+", "-"}
 				}
 				if output {
@@ -481,7 +674,15 @@ func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) 
 		value = "Ideal " + p.Kind
 	}
 	switch p.Kind {
-	case "sine":
+	case "transformer":
+		value = fmt.Sprintf("%.0f:%.0f", p.Value, p.SecondaryTurns)
+	case "lamp":
+		value += "  " + eng(p.Watts, "W")
+	case "thermistor":
+		value = fmt.Sprintf("%g C", p.Celsius)
+	case "photoresistor", "photodiode":
+		value = eng(p.Lux, "lx")
+	case "sine", "pulse":
 		value += "  " + eng(p.Frequency, "Hz")
 	case "ideal":
 		value = "Ideal"
@@ -512,8 +713,11 @@ func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) 
 		if p.Kind == "opamp" {
 			tx, ty, align = x-size(1.25), y-max(27, size(2.2)), text.AlignEnd
 		}
-	} else if p.Kind == "pot" {
-		d := p.pins()[1].sub(p.At)
+	} else if p.Kind == "pot" || gated || p.Kind == "relay" || photo {
+		d := p.orientation().apply(point{0, 1})
+		if photo {
+			d = p.orientation().apply(point{0, -1})
+		}
 		gap := max(size(1.85), 32)
 		switch {
 		case d.X < 0:
@@ -525,12 +729,18 @@ func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) 
 		default:
 			ty = y - gap - 20
 		}
+	} else if p.Kind == "transformer" {
+		if vertical {
+			tx, ty, align = x+max(size(1.85), 38), y-10, text.AlignStart
+		} else {
+			ty = y - max(size(2.45), 54)
+		}
 	} else if vertical {
 		tx, ty, align = x+size(1.4), y-10, text.AlignStart
 		if p.Kind == "pulse" || p.Kind == kindDCSource || p.Kind == "sine" || p.Kind == "LED" {
 			tx, align = x-size(1.38), text.AlignEnd
 		}
-	} else if p.Kind == "button" || selected {
+	} else if p.Kind == "button" || p.Kind == "lamp" || p.Kind == kindDCSource || p.Kind == "pulse" || p.Kind == "sine" || selected {
 		ty = y - max(size(2.32), 48)
 	}
 	fontSize := max(12, min(16, size(.62)))

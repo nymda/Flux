@@ -18,7 +18,7 @@
       "Closed": false
     },
     {
-      "Kind": "opamp",
+      "Kind": "chip",
       "ID": "U1",
       "At": {
         "X": 0,
@@ -30,7 +30,2457 @@
       },
       "Turn": 0,
       "Value": 0,
-      "Closed": false
+      "Closed": false,
+      "Text": "CMOS",
+      "Chip": {
+        "Title": "Op-amp",
+        "Gate": "opamp",
+        "Parts": [
+          {
+            "Kind": "port",
+            "ID": "PORT1",
+            "At": {
+              "X": -18,
+              "Y": -7
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "+",
+            "Side": "L",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT2",
+            "At": {
+              "X": -18,
+              "Y": 7
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 3,
+            "Value": 0,
+            "Closed": false,
+            "Text": "-",
+            "Side": "L",
+            "Number": 2
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT3",
+            "At": {
+              "X": 18,
+              "Y": 0
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 0,
+            "Closed": false,
+            "Text": "Out",
+            "Side": "R",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT4",
+            "At": {
+              "X": 0,
+              "Y": -15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false,
+            "Text": "VDD",
+            "Side": "T",
+            "Number": 1
+          },
+          {
+            "Kind": "port",
+            "ID": "PORT5",
+            "At": {
+              "X": 0,
+              "Y": 15
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 2,
+            "Value": 0,
+            "Closed": false,
+            "Text": "VSS",
+            "Side": "B",
+            "Number": 1
+          },
+          {
+            "Kind": "wire",
+            "ID": "W1",
+            "At": {
+              "X": -16,
+              "Y": -7
+            },
+            "End": {
+              "X": -7,
+              "Y": -7
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W2",
+            "At": {
+              "X": -12,
+              "Y": -7
+            },
+            "End": {
+              "X": -12,
+              "Y": 5
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W3",
+            "At": {
+              "X": -12,
+              "Y": 5
+            },
+            "End": {
+              "X": -7,
+              "Y": 5
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W4",
+            "At": {
+              "X": -16,
+              "Y": 7
+            },
+            "End": {
+              "X": -7,
+              "Y": 7
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W5",
+            "At": {
+              "X": -10,
+              "Y": 7
+            },
+            "End": {
+              "X": -10,
+              "Y": -5
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W6",
+            "At": {
+              "X": -10,
+              "Y": -5
+            },
+            "End": {
+              "X": -7,
+              "Y": -5
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W7",
+            "At": {
+              "X": -3,
+              "Y": -2
+            },
+            "End": {
+              "X": -8,
+              "Y": -2
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W8",
+            "At": {
+              "X": -8,
+              "Y": -2
+            },
+            "End": {
+              "X": -8,
+              "Y": 13
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W9",
+            "At": {
+              "X": -8,
+              "Y": 13
+            },
+            "End": {
+              "X": 10,
+              "Y": 13
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W10",
+            "At": {
+              "X": -3,
+              "Y": 2
+            },
+            "End": {
+              "X": 2,
+              "Y": 2
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W11",
+            "At": {
+              "X": 2,
+              "Y": 2
+            },
+            "End": {
+              "X": 2,
+              "Y": -13
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W12",
+            "At": {
+              "X": 4,
+              "Y": -6
+            },
+            "End": {
+              "X": 4,
+              "Y": 6
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W13",
+            "At": {
+              "X": 4,
+              "Y": 0
+            },
+            "End": {
+              "X": 6,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W14",
+            "At": {
+              "X": 8,
+              "Y": -4
+            },
+            "End": {
+              "X": 6,
+              "Y": -4
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W15",
+            "At": {
+              "X": 6,
+              "Y": -4
+            },
+            "End": {
+              "X": 6,
+              "Y": 4
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W16",
+            "At": {
+              "X": 6,
+              "Y": 4
+            },
+            "End": {
+              "X": 8,
+              "Y": 4
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W17",
+            "At": {
+              "X": 10,
+              "Y": -2
+            },
+            "End": {
+              "X": 10,
+              "Y": 2
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W18",
+            "At": {
+              "X": 10,
+              "Y": 0
+            },
+            "End": {
+              "X": 16,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "C",
+            "ID": "C1",
+            "At": {
+              "X": 8,
+              "Y": 0
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 2.2e-9,
+            "Closed": false
+          },
+          {
+            "Kind": "chip",
+            "ID": "X1",
+            "At": {
+              "X": -3,
+              "Y": -6
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false,
+            "Chip": {
+              "Title": "N pair",
+              "FixedPins": true,
+              "Parts": [
+                {
+                  "Kind": "port",
+                  "ID": "PORT1",
+                  "At": {
+                    "X": -17,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 3,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "+",
+                  "Side": "L",
+                  "Number": 1
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT2",
+                  "At": {
+                    "X": -17,
+                    "Y": 2
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 3,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "-",
+                  "Side": "L",
+                  "Number": 2
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT3",
+                  "At": {
+                    "X": 24,
+                    "Y": -1
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 1,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "Y",
+                  "Side": "R",
+                  "Number": 1
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT4",
+                  "At": {
+                    "X": 0,
+                    "Y": -13
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "VDD",
+                  "Side": "T",
+                  "Number": 1
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT5",
+                  "At": {
+                    "X": 0,
+                    "Y": 13
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 2,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "VSS",
+                  "Side": "B",
+                  "Number": 1
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M1",
+                  "At": {
+                    "X": -4,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M2",
+                  "At": {
+                    "X": -4,
+                    "Y": 2
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W1",
+                  "At": {
+                    "X": -4,
+                    "Y": -11
+                  },
+                  "End": {
+                    "X": -4,
+                    "Y": -8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W2",
+                  "At": {
+                    "X": -4,
+                    "Y": -4
+                  },
+                  "End": {
+                    "X": -4,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W3",
+                  "At": {
+                    "X": -4,
+                    "Y": 4
+                  },
+                  "End": {
+                    "X": -4,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M3",
+                  "At": {
+                    "X": 4,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M4",
+                  "At": {
+                    "X": 4,
+                    "Y": 2
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W4",
+                  "At": {
+                    "X": 4,
+                    "Y": -11
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": -8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W5",
+                  "At": {
+                    "X": 4,
+                    "Y": -4
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W6",
+                  "At": {
+                    "X": 4,
+                    "Y": 4
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W7",
+                  "At": {
+                    "X": -11,
+                    "Y": -11
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": -11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W8",
+                  "At": {
+                    "X": -6,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": -7,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W9",
+                  "At": {
+                    "X": -4,
+                    "Y": -3
+                  },
+                  "End": {
+                    "X": -7,
+                    "Y": -3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W10",
+                  "At": {
+                    "X": -7,
+                    "Y": -3
+                  },
+                  "End": {
+                    "X": -7,
+                    "Y": -9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W11",
+                  "At": {
+                    "X": -7,
+                    "Y": -9
+                  },
+                  "End": {
+                    "X": 16,
+                    "Y": -9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W12",
+                  "At": {
+                    "X": 16,
+                    "Y": -9
+                  },
+                  "End": {
+                    "X": 16,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W13",
+                  "At": {
+                    "X": 2,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W14",
+                  "At": {
+                    "X": 1,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": -3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W15",
+                  "At": {
+                    "X": 1,
+                    "Y": -3
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": -3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W16",
+                  "At": {
+                    "X": 7,
+                    "Y": -3
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W17",
+                  "At": {
+                    "X": 7,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 8,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M5",
+                  "At": {
+                    "X": 10,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M6",
+                  "At": {
+                    "X": 10,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W18",
+                  "At": {
+                    "X": 10,
+                    "Y": -11
+                  },
+                  "End": {
+                    "X": 10,
+                    "Y": -8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W19",
+                  "At": {
+                    "X": 10,
+                    "Y": -4
+                  },
+                  "End": {
+                    "X": 10,
+                    "Y": 3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W20",
+                  "At": {
+                    "X": 10,
+                    "Y": 7
+                  },
+                  "End": {
+                    "X": 10,
+                    "Y": 11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M7",
+                  "At": {
+                    "X": 18,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M8",
+                  "At": {
+                    "X": 18,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W21",
+                  "At": {
+                    "X": 18,
+                    "Y": -11
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": -8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W22",
+                  "At": {
+                    "X": 18,
+                    "Y": -4
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": 3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W23",
+                  "At": {
+                    "X": 18,
+                    "Y": 7
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": 11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W24",
+                  "At": {
+                    "X": 8,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": 5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W25",
+                  "At": {
+                    "X": 7,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": 1
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W26",
+                  "At": {
+                    "X": 7,
+                    "Y": 1
+                  },
+                  "End": {
+                    "X": 15,
+                    "Y": 1
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W27",
+                  "At": {
+                    "X": 15,
+                    "Y": 1
+                  },
+                  "End": {
+                    "X": 15,
+                    "Y": 5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W28",
+                  "At": {
+                    "X": 15,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 16,
+                    "Y": 5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W29",
+                  "At": {
+                    "X": 18,
+                    "Y": -1
+                  },
+                  "End": {
+                    "X": 22,
+                    "Y": -1
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W30",
+                  "At": {
+                    "X": -15,
+                    "Y": 2
+                  },
+                  "End": {
+                    "X": -6,
+                    "Y": 2
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W31",
+                  "At": {
+                    "X": -15,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": 5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W32",
+                  "At": {
+                    "X": 1,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": 2
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W33",
+                  "At": {
+                    "X": 1,
+                    "Y": 2
+                  },
+                  "End": {
+                    "X": 2,
+                    "Y": 2
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W34",
+                  "At": {
+                    "X": -4,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W35",
+                  "At": {
+                    "X": 0,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M9",
+                  "At": {
+                    "X": 0,
+                    "Y": 9
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M10",
+                  "At": {
+                    "X": -11,
+                    "Y": 9
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "R",
+                  "ID": "R1",
+                  "At": {
+                    "X": -11,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 1,
+                  "Value": 100000,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W36",
+                  "At": {
+                    "X": -11,
+                    "Y": -11
+                  },
+                  "End": {
+                    "X": -11,
+                    "Y": -7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W37",
+                  "At": {
+                    "X": -11,
+                    "Y": -3
+                  },
+                  "End": {
+                    "X": -11,
+                    "Y": 7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W38",
+                  "At": {
+                    "X": -13,
+                    "Y": 9
+                  },
+                  "End": {
+                    "X": -14,
+                    "Y": 9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W39",
+                  "At": {
+                    "X": -14,
+                    "Y": 9
+                  },
+                  "End": {
+                    "X": -14,
+                    "Y": 7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W40",
+                  "At": {
+                    "X": -14,
+                    "Y": 7
+                  },
+                  "End": {
+                    "X": -2,
+                    "Y": 7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W41",
+                  "At": {
+                    "X": -2,
+                    "Y": 7
+                  },
+                  "End": {
+                    "X": -2,
+                    "Y": 9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W42",
+                  "At": {
+                    "X": -11,
+                    "Y": 11
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": 11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                }
+              ],
+              "Channels": [
+                "PORT3",
+                "PORT1",
+                "PORT2",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "Junctions": [
+                {
+                  "X": 4,
+                  "Y": -3
+                },
+                {
+                  "X": 10,
+                  "Y": 1
+                }
+              ]
+            }
+          },
+          {
+            "Kind": "wire",
+            "ID": "W19",
+            "At": {
+              "X": -3,
+              "Y": -10
+            },
+            "End": {
+              "X": -3,
+              "Y": -13
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W20",
+            "At": {
+              "X": -3,
+              "Y": -13
+            },
+            "End": {
+              "X": 10,
+              "Y": -13
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W21",
+            "At": {
+              "X": 10,
+              "Y": -13
+            },
+            "End": {
+              "X": 10,
+              "Y": -12
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W22",
+            "At": {
+              "X": 1,
+              "Y": -6
+            },
+            "End": {
+              "X": 4,
+              "Y": -6
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "PMOS",
+            "ID": "M1",
+            "At": {
+              "X": 10,
+              "Y": -4
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 1.5,
+            "Closed": false,
+            "Mirrored": true
+          },
+          {
+            "Kind": "R",
+            "ID": "R1",
+            "At": {
+              "X": 10,
+              "Y": -10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 68,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W23",
+            "At": {
+              "X": 10,
+              "Y": -6
+            },
+            "End": {
+              "X": 10,
+              "Y": -8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "chip",
+            "ID": "X2",
+            "At": {
+              "X": -3,
+              "Y": 6
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false,
+            "Chip": {
+              "Title": "P pair",
+              "FixedPins": true,
+              "Parts": [
+                {
+                  "Kind": "port",
+                  "ID": "PORT1",
+                  "At": {
+                    "X": -17,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 3,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "+",
+                  "Side": "L",
+                  "Number": 1
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT2",
+                  "At": {
+                    "X": -17,
+                    "Y": -2
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 3,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "-",
+                  "Side": "L",
+                  "Number": 2
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT3",
+                  "At": {
+                    "X": 24,
+                    "Y": 1
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 1,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "Y",
+                  "Side": "R",
+                  "Number": 1
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT4",
+                  "At": {
+                    "X": 0,
+                    "Y": -13
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "VDD",
+                  "Side": "T",
+                  "Number": 1
+                },
+                {
+                  "Kind": "port",
+                  "ID": "PORT5",
+                  "At": {
+                    "X": 0,
+                    "Y": 13
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 2,
+                  "Value": 0,
+                  "Closed": false,
+                  "Text": "VSS",
+                  "Side": "B",
+                  "Number": 1
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M1",
+                  "At": {
+                    "X": -4,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M2",
+                  "At": {
+                    "X": -4,
+                    "Y": -2
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W1",
+                  "At": {
+                    "X": -4,
+                    "Y": 11
+                  },
+                  "End": {
+                    "X": -4,
+                    "Y": 8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W2",
+                  "At": {
+                    "X": -4,
+                    "Y": 4
+                  },
+                  "End": {
+                    "X": -4,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W3",
+                  "At": {
+                    "X": -4,
+                    "Y": -4
+                  },
+                  "End": {
+                    "X": -4,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M3",
+                  "At": {
+                    "X": 4,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M4",
+                  "At": {
+                    "X": 4,
+                    "Y": -2
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W4",
+                  "At": {
+                    "X": 4,
+                    "Y": 11
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": 8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W5",
+                  "At": {
+                    "X": 4,
+                    "Y": 4
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W6",
+                  "At": {
+                    "X": 4,
+                    "Y": -4
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W7",
+                  "At": {
+                    "X": -11,
+                    "Y": 11
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": 11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W8",
+                  "At": {
+                    "X": -6,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": -7,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W9",
+                  "At": {
+                    "X": -4,
+                    "Y": 3
+                  },
+                  "End": {
+                    "X": -7,
+                    "Y": 3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W10",
+                  "At": {
+                    "X": -7,
+                    "Y": 3
+                  },
+                  "End": {
+                    "X": -7,
+                    "Y": 9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W11",
+                  "At": {
+                    "X": -7,
+                    "Y": 9
+                  },
+                  "End": {
+                    "X": 16,
+                    "Y": 9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W12",
+                  "At": {
+                    "X": 16,
+                    "Y": 9
+                  },
+                  "End": {
+                    "X": 16,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W13",
+                  "At": {
+                    "X": 2,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W14",
+                  "At": {
+                    "X": 1,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": 3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W15",
+                  "At": {
+                    "X": 1,
+                    "Y": 3
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": 3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W16",
+                  "At": {
+                    "X": 7,
+                    "Y": 3
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W17",
+                  "At": {
+                    "X": 7,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 8,
+                    "Y": 6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M5",
+                  "At": {
+                    "X": 10,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M6",
+                  "At": {
+                    "X": 10,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W18",
+                  "At": {
+                    "X": 10,
+                    "Y": 11
+                  },
+                  "End": {
+                    "X": 10,
+                    "Y": 8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W19",
+                  "At": {
+                    "X": 10,
+                    "Y": 4
+                  },
+                  "End": {
+                    "X": 10,
+                    "Y": -3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W20",
+                  "At": {
+                    "X": 10,
+                    "Y": -7
+                  },
+                  "End": {
+                    "X": 10,
+                    "Y": -11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "NMOS",
+                  "ID": "M7",
+                  "At": {
+                    "X": 18,
+                    "Y": 6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M8",
+                  "At": {
+                    "X": 18,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W21",
+                  "At": {
+                    "X": 18,
+                    "Y": 11
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": 8
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W22",
+                  "At": {
+                    "X": 18,
+                    "Y": 4
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": -3
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W23",
+                  "At": {
+                    "X": 18,
+                    "Y": -7
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": -11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W24",
+                  "At": {
+                    "X": 8,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": -5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W25",
+                  "At": {
+                    "X": 7,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 7,
+                    "Y": -1
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W26",
+                  "At": {
+                    "X": 7,
+                    "Y": -1
+                  },
+                  "End": {
+                    "X": 15,
+                    "Y": -1
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W27",
+                  "At": {
+                    "X": 15,
+                    "Y": -1
+                  },
+                  "End": {
+                    "X": 15,
+                    "Y": -5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W28",
+                  "At": {
+                    "X": 15,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 16,
+                    "Y": -5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W29",
+                  "At": {
+                    "X": 18,
+                    "Y": 1
+                  },
+                  "End": {
+                    "X": 22,
+                    "Y": 1
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W30",
+                  "At": {
+                    "X": -15,
+                    "Y": -2
+                  },
+                  "End": {
+                    "X": -6,
+                    "Y": -2
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W31",
+                  "At": {
+                    "X": -15,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": -5
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W32",
+                  "At": {
+                    "X": 1,
+                    "Y": -5
+                  },
+                  "End": {
+                    "X": 1,
+                    "Y": -2
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W33",
+                  "At": {
+                    "X": 1,
+                    "Y": -2
+                  },
+                  "End": {
+                    "X": 2,
+                    "Y": -2
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W34",
+                  "At": {
+                    "X": -4,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 4,
+                    "Y": -6
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W35",
+                  "At": {
+                    "X": 0,
+                    "Y": -6
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": -7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M9",
+                  "At": {
+                    "X": 0,
+                    "Y": -9
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "PMOS",
+                  "ID": "M10",
+                  "At": {
+                    "X": -11,
+                    "Y": -9
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 0,
+                  "Value": 0.65,
+                  "Closed": false,
+                  "Mirrored": true
+                },
+                {
+                  "Kind": "R",
+                  "ID": "R1",
+                  "At": {
+                    "X": -11,
+                    "Y": 5
+                  },
+                  "End": {
+                    "X": 0,
+                    "Y": 0
+                  },
+                  "Turn": 1,
+                  "Value": 100000,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W36",
+                  "At": {
+                    "X": -11,
+                    "Y": 11
+                  },
+                  "End": {
+                    "X": -11,
+                    "Y": 7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W37",
+                  "At": {
+                    "X": -11,
+                    "Y": 3
+                  },
+                  "End": {
+                    "X": -11,
+                    "Y": -7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W38",
+                  "At": {
+                    "X": -13,
+                    "Y": -9
+                  },
+                  "End": {
+                    "X": -14,
+                    "Y": -9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W39",
+                  "At": {
+                    "X": -14,
+                    "Y": -9
+                  },
+                  "End": {
+                    "X": -14,
+                    "Y": -7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W40",
+                  "At": {
+                    "X": -14,
+                    "Y": -7
+                  },
+                  "End": {
+                    "X": -2,
+                    "Y": -7
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W41",
+                  "At": {
+                    "X": -2,
+                    "Y": -7
+                  },
+                  "End": {
+                    "X": -2,
+                    "Y": -9
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                },
+                {
+                  "Kind": "wire",
+                  "ID": "W42",
+                  "At": {
+                    "X": -11,
+                    "Y": -11
+                  },
+                  "End": {
+                    "X": 18,
+                    "Y": -11
+                  },
+                  "Turn": 0,
+                  "Value": 0,
+                  "Closed": false
+                }
+              ],
+              "Channels": [
+                "PORT3",
+                "PORT1",
+                "PORT2",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "Junctions": [
+                {
+                  "X": 4,
+                  "Y": 3
+                },
+                {
+                  "X": 10,
+                  "Y": -1
+                }
+              ]
+            }
+          },
+          {
+            "Kind": "wire",
+            "ID": "W24",
+            "At": {
+              "X": -3,
+              "Y": 10
+            },
+            "End": {
+              "X": -3,
+              "Y": 13
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W26",
+            "At": {
+              "X": 10,
+              "Y": 13
+            },
+            "End": {
+              "X": 10,
+              "Y": 12
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W27",
+            "At": {
+              "X": 1,
+              "Y": 6
+            },
+            "End": {
+              "X": 4,
+              "Y": 6
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          },
+          {
+            "Kind": "NMOS",
+            "ID": "M2",
+            "At": {
+              "X": 10,
+              "Y": 4
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 0,
+            "Value": 1.5,
+            "Closed": false
+          },
+          {
+            "Kind": "R",
+            "ID": "R2",
+            "At": {
+              "X": 10,
+              "Y": 10
+            },
+            "End": {
+              "X": 0,
+              "Y": 0
+            },
+            "Turn": 1,
+            "Value": 68,
+            "Closed": false
+          },
+          {
+            "Kind": "wire",
+            "ID": "W28",
+            "At": {
+              "X": 10,
+              "Y": 6
+            },
+            "End": {
+              "X": 10,
+              "Y": 8
+            },
+            "Turn": 0,
+            "Value": 0,
+            "Closed": false
+          }
+        ],
+        "Channels": [
+          "PORT3",
+          "PORT1",
+          "PORT2",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
     },
     {
       "Kind": "R",

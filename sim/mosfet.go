@@ -7,10 +7,13 @@ import "errors"
 type MOSFET struct {
 	Base
 	Threshold, K, Lambda float64
+	// SampleGate holds the previous accepted gate-source drive for one
+	// step. Useful for an explicit propagation delay in regenerative loops.
+	SampleGate bool
 }
 
 func mos(id, d, g, src string) MOSFET {
-	return MOSFET{triple(id, d, g, src), 1.5, 0.02, 0.01}
+	return MOSFET{Base: triple(id, d, g, src), Threshold: 1.5, K: 0.02, Lambda: 0.01}
 }
 func (m *MOSFET) Validate() error {
 	if !finite(m.Lambda) || m.Lambda < 0 {
@@ -30,7 +33,11 @@ func (m *MOSFET) stamp(s *Stamp, sign float64) {
 		d, src = src, d
 	}
 	vds := sign * s.V(d, src)
-	over := sign*s.V(g, src) - m.Threshold
+	vgs := s.V(g, src)
+	if m.SampleGate {
+		vgs = s.OldV(g, 2) + s.V(2, src)
+	}
+	over := sign*vgs - m.Threshold
 	if over <= 0 {
 		return
 	}
@@ -44,6 +51,11 @@ func (m *MOSFET) stamp(s *Stamp, sign float64) {
 	f := 1 + m.Lambda*vds
 	gd = gd*f + id*m.Lambda
 	gm *= f
+	if m.SampleGate {
+		// Keep the channel and body diode live. In reverse operation
+		// the sampled gate potential still follows the physical source.
+		g = 2
+	}
 	s.Conductance(d, src, gd)
 	s.Transconductance(d, src, g, src, gm)
 	s.Current(d, src, sign*id*f-gd*s.V(d, src)-gm*s.V(g, src))

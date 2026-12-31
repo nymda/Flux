@@ -11,7 +11,7 @@ var (
 	ErrSingular    = errors.New("singular circuit: check ideal voltage loops and amplifier feedback")
 	ErrConvergence = errors.New("Newton iteration did not converge")
 	ErrNonFinite   = errors.New("non-finite circuit equation or result")
-	ErrOverflow    = errors.New("iteration overflow")
+	ErrOverflow    = ErrConvergence // Compatibility name for exhausted Newton iterations.
 )
 
 type device struct {
@@ -21,6 +21,8 @@ type device struct {
 	first                    int
 	trial, currents          []float64
 	idle, delayed, switching bool
+	pathDirection            float64
+	rejected                 uint8
 }
 
 type levelDevice interface{ level(*Stamp) bool }
@@ -35,6 +37,7 @@ type Circuit struct {
 	linear  bool
 	amps    []*device
 	digital []*device
+	paths   []*device
 	ids     map[string]int
 	matrix  [][]float64
 	wide    [][]wide
@@ -137,7 +140,8 @@ func NewWithMethod(dt float64, method Method, parts ...Component) (*Circuit, err
 		case *Wire:
 			// Wire connectivity is already resolved. No equations or history.
 			continue
-		case *VoltageSource, *SineSource, *Resistor, *Potentiometer, *Capacitor, *Inductor, *Switch, *Button, *IdealOpAmp:
+		case *VoltageSource, *SineSource, *PulseSource, *Resistor, *Potentiometer, *Capacitor, *Inductor, *Switch, *Button, *IdealOpAmp,
+			*Photoresistor, *Thermistor, *Relay, *Lamp:
 			// The Jacobian is independent of the trial solution for these.
 		default:
 			// Unknown extensions conservatively get full Newton iteration.
@@ -147,6 +151,9 @@ func NewWithMethod(dt float64, method Method, parts ...Component) (*Circuit, err
 			}
 			if _, ok := p.(levelDevice); ok {
 				c.digital = append(c.digital, d)
+			}
+			if _, ok := p.(latchingDevice); ok {
+				c.paths = append(c.paths, d)
 			}
 		}
 		d.state, _ = p.(Stateful)
@@ -231,6 +238,7 @@ func (c *Circuit) Reset() {
 func (s *Stamp) bind(d *device) {
 	s.pins, s.first, s.currents = d.pins, d.first, d.trial
 	s.idle, s.delayed = d.idle, d.delayed
+	s.pathDirection = d.pathDirection
 }
 
 // Step advances every component together by DT. Only a converged, finite
@@ -247,6 +255,24 @@ func (c *Circuit) Step() error {
 			return fmt.Errorf("%s: %w", d.model.Definition().ID, err)
 		}
 	}
+	for _, d := range c.paths {
+		d.pathDirection = d.model.(latchingDevice).polarity()
+		d.rejected = 0
+	}
+	for {
+		if err := c.solveStep(); err != nil {
+			return err
+		}
+		if len(c.paths) == 0 || !c.updatePaths() {
+			return c.accept()
+		}
+	}
+}
+
+// Re-solving a switching event uses the same history and proposed time.
+// Only the final consistent solution reaches accept.
+func (c *Circuit) solveStep() error {
+	s := &c.s
 	for _, d := range c.digital {
 		d.delayed, d.switching = false, false
 	}
@@ -279,10 +305,7 @@ func (c *Circuit) Step() error {
 			}
 		}
 	}
-	if err != nil {
-		return err
-	}
-	return c.accept()
+	return err
 }
 
 func (c *Circuit) assemble(shunt float64) {
@@ -392,7 +415,7 @@ func (c *Circuit) iterate(shunt, damping float64) error {
 			return nil
 		}
 	}
-	return ErrOverflow
+	return ErrConvergence
 }
 
 func (c *Circuit) accept() error {

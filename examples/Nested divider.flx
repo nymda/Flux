@@ -3,11 +3,12 @@
   "Title": "Nested divider",
   "Channels": ["PR1"],
   "Parts": [
-    {"Kind":"power","ID":"P1","At":{"X":-12,"Y":0},"Value":5},
-    {"Kind":"wire","ID":"W1","At":{"X":-12,"Y":0},"End":{"X":-11,"Y":0}},
-    {"Kind":"switch","ID":"S1","At":{"X":-9,"Y":0},"Closed":true},
-    {"Kind":"wire","ID":"W2","At":{"X":-7,"Y":0},"End":{"X":-4,"Y":0}},
-    {"Kind":"ammeter","ID":"AM1","At":{"X":-5,"Y":-2}},
+    {"Kind":"power","ID":"P1","At":{"X":-15,"Y":0},"Value":5},
+    {"Kind":"wire","ID":"W1","At":{"X":-15,"Y":0},"End":{"X":-14,"Y":0}},
+    {"Kind":"switch","ID":"S1","At":{"X":-12,"Y":0},"Closed":true},
+    {"Kind":"wire","ID":"W2","At":{"X":-10,"Y":0},"End":{"X":-9,"Y":0}},
+    {"Kind":"seriesAmmeter","ID":"AM1","At":{"X":-7,"Y":0}},
+    {"Kind":"wire","ID":"W4","At":{"X":-5,"Y":0},"End":{"X":-4,"Y":0}},
     {"Kind":"chip","ID":"X1","At":{"X":0,"Y":0},"Text":"1:2",
       "Chip":{
         "Title":"Divider",
@@ -31,14 +32,16 @@
           },
           {"Kind":"wire","ID":"W2","At":{"X":2,"Y":0},"End":{"X":9,"Y":0}},
           {"Kind":"R","ID":"R1","At":{"X":5,"Y":2},"Turn":1,"Value":1000},
-          {"Kind":"probe","ID":"PR1","At":{"X":5,"Y":-2}}
+          {"Kind":"differentialProbe","ID":"PR1","At":{"X":8,"Y":2},"Turn":1},
+          {"Kind":"wire","ID":"W3","At":{"X":5,"Y":4},"End":{"X":8,"Y":4}}
         ]
       }
     },
     {"Kind":"ground","ID":"G1","At":{"X":0,"Y":4}},
     {"Kind":"wire","ID":"W3","At":{"X":4,"Y":0},"End":{"X":11,"Y":0}},
-    {"Kind":"voltmeter","ID":"VM1","At":{"X":7,"Y":-2}},
-    {"Kind":"probe","ID":"PR1","At":{"X":11,"Y":-2}},
-    {"Kind":"label","ID":"T1","At":{"X":9,"Y":-4},"Text":"Output"}
+    {"Kind":"differentialVoltmeter","ID":"VM1","At":{"X":7,"Y":2},"Turn":1},
+    {"Kind":"differentialProbe","ID":"PR1","At":{"X":11,"Y":2},"Turn":1},
+    {"Kind":"wire","ID":"W5","At":{"X":0,"Y":4},"End":{"X":11,"Y":4}},
+    {"Kind":"label","ID":"T1","At":{"X":9,"Y":-2},"Text":"Output"}
   ]
 }

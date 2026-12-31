@@ -58,7 +58,7 @@ func (a *app) exampleRows() int { return max(1, min(len(a.examples), (a.h-90)/34
 func (a *app) dropdown(dst *screen) {
 	a.targets = a.targets[:0]
 	frame(dst, rect{150, 57, 232, 204}, 10, bar, border)
-	for i, name := range []string{"Examples ->", "New circuit", "Open circuit...", "Save circuit as...", "Import previous save"} {
+	for i, name := range []string{"Examples", "New circuit", "Open circuit...", "Save circuit as...", "Import previous save"} {
 		y := 81 + i*38
 		if i > 0 {
 			y += 8

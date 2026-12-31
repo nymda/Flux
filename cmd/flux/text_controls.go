@@ -100,13 +100,22 @@ func (a *app) chipInspector(dst *screen, p part, x, y int) {
 	a.textControl(dst, "chipName", "Name", p.Chip.Title, x, y, w)
 	a.textControl(dst, "text", "Label", p.Text, x, y+60, w)
 	y += 122
-	strong(dst, "PINS PER SIDE", x, y, 11, muted)
+	fixed := p.Chip.fixedPins()
+	title := "PINS PER SIDE"
+	if fixed {
+		title = "FIXED PINS"
+	}
+	strong(dst, title, x, y, 11, muted)
 	a.iconButton(dst, x+w-16, y, "rotate", "Rotate chip  R", false, true, a.rotate)
 	for i := range sides {
 		side := p.localSide(i)
 		row := y + 32 + i*33
 		n := p.Chip.sideCount(side)
 		txt(dst, sideNames[i], x, row, 14, soft)
+		if fixed {
+			number(dst, fmt.Sprint(n), x+w-8, row, 14, muted)
+			continue
+		}
 		a.iconButton(dst, x+111, row, "minus", "Remove last "+sideNames[i]+" pin", false, n > 0, func() { a.changePins(side, -1) })
 		mid(dst, fmt.Sprint(n), x+151, row, 14, white)
 		a.iconButton(dst, x+w-16, row, "plus", "Add "+sideNames[i]+" pin", false, n < maxPins, func() { a.changePins(side, 1) })

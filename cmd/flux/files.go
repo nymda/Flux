@@ -19,6 +19,10 @@ const maxFileSize = 4 << 20
 // leaving reference designators, scope assignments and pin sides intact.
 var fileKinds = map[string]string{
 	"R": kindResistor, "C": kindCapacitor, "L": kindInductor, "V": kindDCSource,
+	// Original one-pin meters must never short two unrelated nets on load.
+	"ammeter": "nodeMeter", "seriesAmmeter": "ammeter",
+	"voltmeter": "nodeVoltmeter", "differentialVoltmeter": "voltmeter",
+	"probe": "nodeProbe", "differentialProbe": "probe",
 }
 
 func (b board) translateKinds(names map[string]string) {
@@ -160,7 +164,11 @@ func (b *board) prepareSheets() error {
 			return errors.New("unknown scope channel component")
 		}
 	}
-	for _, p := range b.Parts {
+	for i, p := range b.Parts {
+		// Older pulse sources had a fixed 50 Hz waveform.
+		if p.Kind == "pulse" && p.Frequency == 0 {
+			b.Parts[i].Frequency = defaultFrequency
+		}
 		if p.Chip != nil {
 			if err := p.Chip.prepareSheets(); err != nil {
 				return err

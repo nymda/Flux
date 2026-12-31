@@ -119,7 +119,7 @@ func TestPaletteGroups(t *testing.T) {
 	a.Layout(1120, 720)
 	seen := map[string]bool{}
 	_, a.scroll = a.paletteSize()
-	for i, name := range []string{"LABELS & METERS", "BASIC", "INPUT & OUTPUT", "DIODES", "TRANSISTORS", "BLOCKS", "BLOCKS - IDEAL"} {
+	for i, name := range []string{"LABELS & METERS", "BASIC", "INPUT & OUTPUT", "DIODES", "TRANSISTORS", "THYRISTORS", "ICs", "BLOCKS", "BLOCKS - IDEAL"} {
 		if groups[i][0] != name {
 			t.Fatal(groups[i])
 		}
@@ -141,7 +141,7 @@ func TestPaletteGroups(t *testing.T) {
 		t.Fatal("empty space after collapse")
 	}
 	for kind := range library {
-		if kind != "port" && !seen[kind] {
+		if kind != "port" && kind != "nodeMeter" && kind != "nodeVoltmeter" && kind != "nodeProbe" && !seen[kind] {
 			t.Fatal("missing tool", kind)
 		}
 	}
@@ -216,7 +216,7 @@ func TestOldGatePins(t *testing.T) {
 	b.add(part{Kind: "power", At: point{0, -4}, Value: 5})
 	b.add(part{Kind: "ground", At: point{0, 4}})
 	b.add(part{Kind: "ground", At: point{-4, 0}})
-	b.add(part{Kind: "voltmeter", At: point{4, -2}})
+	b.add(part{Kind: "nodeVoltmeter", At: point{4, -2}})
 	custom := newChip()
 	custom.Title = "NOT"
 	b.add(part{Kind: "chip", Text: "CMOS", At: point{15, 0}, Chip: custom})
@@ -255,8 +255,8 @@ func TestCMOSExample(t *testing.T) {
 			t.Fatal("NAND scope", sample)
 		}
 		led, _ := a.sim.Current("D1", 0)
-		supply := a.sim.nodeFlow("AM1")
-		if math.Abs(supply-led) > 1e-8 || (led > .005) != y {
+		supply := a.readings[a.index("AM1")].amps
+		if math.Abs(supply-led-sample[0]/voltmeterOhms) > 1e-8 || (led > .005) != y {
 			t.Fatal("NAND LED", led, supply)
 		}
 		a.operate(a.index(id))
@@ -285,7 +285,8 @@ func TestCMOSAnalogInput(t *testing.T) {
 					b.add(part{Kind: kindDCSource, Turn: 1, At: at.add(point{0, 2})})
 					b.add(part{Kind: "ground", At: at.add(point{0, 4})})
 				case "Y":
-					b.add(part{Kind: "probe", At: at.sub(point{0, 2})})
+					// Measure the unloaded transfer curve with a legacy ideal tap.
+					b.add(part{Kind: "nodeProbe", At: at.sub(point{0, 2})})
 				}
 			}
 			s, err := b.build()

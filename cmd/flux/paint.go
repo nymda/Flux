@@ -83,6 +83,53 @@ func fill(dst *screen, r rect, c ink) {
 //go:embed shape.kage
 var shapeSource []byte
 var shapeShader *ebiten.Shader
+
+//go:embed wire.kage
+var wireSource []byte
+var wireShader *ebiten.Shader
+
+func wireBands(dst *screen, x1, y1, x2, y2 float32, c ink, phase, volts float64) {
+	if wireShader == nil {
+		var err error
+		wireShader, err = ebiten.NewShader(wireSource)
+		if err != nil {
+			panic(err)
+		}
+	}
+	dx, dy := x2-x1, y2-y1
+	length := float32(math.Hypot(float64(dx), float64(dy)))
+	if length < 1 {
+		return
+	}
+	dx, dy = dx/length, dy/length
+	// Mix toward white, retaining a visible stripe even on 0 V returns.
+	// Near-white wires need a contrasting shade instead.
+	v := math.Abs(volts)
+	strength := float32(.44 + .56*v/(v+1.6))
+	tone := float32(1)
+	if min(c.R, c.G, c.B) > 200 {
+		tone = .42
+	}
+	shift := float32(math.Round(phase))
+	var vs [4]ebiten.Vertex
+	for i := range vs {
+		x, y := float32(-2), float32(-2)
+		if i&1 != 0 {
+			x = length + 2
+		}
+		if i&2 != 0 {
+			y = -y
+		}
+		vs[i] = ebiten.Vertex{
+			DstX: x1 + dx*x - dy*y, DstY: y1 + dy*x + dx*y,
+			SrcX: x, SrcY: y,
+			ColorR: float32(c.R) / 255, ColorG: float32(c.G) / 255, ColorB: float32(c.B) / 255, ColorA: 1,
+			Custom0: length, Custom1: (x - shift) / wirePeriod, Custom2: 1 - strength, Custom3: tone * strength,
+		}
+	}
+	dst.DrawTrianglesShader32(vs[:], quadIndices, wireShader, nil)
+}
+
 var quadIndices = []uint32{0, 1, 2, 2, 1, 3}
 
 // Each shape needs only four vertices, even for long paths or large radii.

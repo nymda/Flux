@@ -54,7 +54,7 @@ type app struct {
 	folded              [len(groups)]bool
 	orientation
 	sliding, sliderChanged                        bool
-	frequencyMenu                                 bool
+	secondUnitMenu                                bool
 	start                                         *point
 	wireOrigin                                    point
 	bendLocked                                    bool
@@ -64,6 +64,9 @@ type app struct {
 	pending, manual                               int
 	seconds                                       float64
 	readings                                      []reading
+	nodes                                         map[point]int
+	leads                                         map[string][]connector
+	nodeWires                                     map[point]int
 	redraw, instrumentsChanged, indicatorsChanged bool
 	traceChanged, readingChanged                  bool
 	flatSamples                                   int
@@ -81,16 +84,17 @@ type app struct {
 	examples                                      []string
 	exampleScroll                                 int
 	scopeHeight, resizeOffset                     int
-	resizing, collapsed                           bool
-	edit, buffer, search                          string
-	replace                                       bool
-	message                                       string
-	notice                                        int
-	hover                                         string
-	hoverTicks                                    int
-	hoverIndex                                    int
-	hoverPin                                      bool
-	scroll                                        int
+	scopeTools
+	resizing, collapsed  bool
+	edit, buffer, search string
+	replace              bool
+	message              string
+	notice               int
+	hover                string
+	hoverTicks           int
+	hoverIndex           int
+	hoverPin             bool
+	scroll               int
 }
 
 func newApp() *app {
@@ -102,6 +106,7 @@ func newApp() *app {
 		b = blank()
 	}
 	a := &app{board: b, selected: b.index(b.Channels[1]), zoom: 1, tool: "select", running: true}
+	a.level = 2.5
 	a.rebuild()
 	// Populate the first trace with actual simulated samples.
 	for remaining := samples + 1450; remaining > 0 && a.fault == nil; {
@@ -112,6 +117,8 @@ func newApp() *app {
 	return a
 }
 func (a *app) rebuild() {
+	a.clearTrigger()
+	a.nodes = nil
 	a.sim, a.fault = a.document().build()
 	a.lastClickID = ""
 	a.pos, a.filled, a.flatSamples = 0, 0, 0
@@ -122,6 +129,7 @@ func (a *app) rebuild() {
 	a.inputsChanged = false
 	a.seconds = 0
 	a.readings = make([]reading, len(a.Parts))
+	a.connectLeads()
 	if a.fault != nil {
 		a.running = false
 	} else {
@@ -142,6 +150,10 @@ func (a *app) choose(tool string) {
 	a.gateTemplate = nil
 	if kind, ok := strings.CutPrefix(tool, "CMOS "); ok {
 		a.gateTemplate = cmosGate(kind)
+	} else if tool == "opamp" || tool == "comparator" {
+		a.gateTemplate = cmosAmplifier(tool)
+	} else if tool == timer555 {
+		a.gateTemplate = cmos555()
 	}
 	a.start = nil
 	a.bendLocked = false
@@ -179,6 +191,8 @@ func (a *app) open(b board) {
 	}
 	a.remember(a.board)
 	a.board = b
+	a.scopeTools = scopeTools{level: 2.5}
+	a.layoutScope()
 	a.choose("select")
 	a.selectOne(b.index(b.Channels[1]))
 	a.search = ""
@@ -256,7 +270,7 @@ func (a *app) channel(ch int) {
 	id := p.ID
 	if a.Channels[ch] == id {
 		id = ""
-	} else if p.Kind == "probe" {
+	} else if p.isProbe() {
 		for i, other := range a.Channels {
 			if other == id {
 				a.Channels[i] = ""
@@ -264,6 +278,7 @@ func (a *app) channel(ch int) {
 		}
 	}
 	a.Channels[ch] = id
+	a.clearTrigger()
 	a.pos, a.filled, a.flatSamples = 0, 0, 0
 }
 func (a *app) grid() float64 {
@@ -354,7 +369,11 @@ func (a *app) canvasClick(shift bool) {
 		if !a.roomFor((board{Parts: []part{p}}).size()) {
 			return
 		}
-		a.remember(a.clone())
+		before := a.clone()
+		if p.Kind == "ammeter" && !a.makeMeterGap(p) {
+			return
+		}
+		a.remember(before)
 		a.add(p)
 		a.selectOne(len(a.Parts) - 1)
 		a.choose("select")
@@ -380,18 +399,35 @@ func (a *app) canvasClick(shift bool) {
 		a.beginSelect(i, shift, 0)
 	}
 }
-func (a *app) setLEDColor(color string) {
-	if a.selected < 0 {
-		return
+func (a *app) setPartColor(color string) {
+	changed := false
+	for i := range a.pickedSet() {
+		p := &a.Parts[i]
+		if current := p.displayColor(); current == "" || current == color {
+			continue
+		}
+		if !changed {
+			a.remember(a.clone())
+			changed, a.redraw = true, true
+		}
+		if p.Kind == "wire" {
+			p.WireColor = color
+		} else {
+			p.LEDColor = color
+		}
 	}
-	p := &a.Parts[a.selected]
-	if p.Kind != "LED" || p.ledColor() == color {
-		return
-	}
-	a.remember(a.clone())
-	p.LEDColor = color
 }
 func (a *app) commitEdit() bool {
+	if a.edit == "trigger" && !a.replace {
+		q, err := (quantity{base: "V", unit: "V"}).parseInput(a.buffer)
+		if err != nil || math.IsNaN(q.value) || math.IsInf(q.value, 0) {
+			a.info("Enter a voltage, e.g. 2.5 or -50mV. Esc cancels.")
+			return false
+		}
+		a.level = q.value
+		a.clearTrigger()
+		a.notice = 0
+	}
 	if a.edit == "text" || a.edit == "chipName" || a.edit == "pinLabel" {
 		return a.commitText()
 	}
@@ -401,11 +437,11 @@ func (a *app) commitEdit() bool {
 			a.info("Use six hex digits, e.g. #FF5500. Esc cancels.")
 			return false
 		}
-		a.setLEDColor(fmt.Sprintf("#%06X", v))
+		a.setPartColor(fmt.Sprintf("#%06X", v))
 		a.notice = 0
 	}
-	if (a.edit == "value" || a.edit == "frequency") && a.selected >= 0 && !a.replace {
-		q, err := a.Parts[a.selected].field(a.edit == "frequency").parseInput(a.buffer)
+	if (a.edit == "value" || a.edit == "frequency" || a.edit == "secondary") && a.selected >= 0 && !a.replace {
+		q, err := a.Parts[a.selected].field(a.edit != "value").parseInput(a.buffer)
 		if err != nil {
 			a.info("Invalid value. Try 2.2u, 1k or 0.01. Esc cancels.")
 			return false
@@ -582,6 +618,9 @@ func (a *app) Update() error {
 	oldBuffer := a.buffer
 	a.mx, a.my = ebiten.CursorPosition()
 	moved := oldX != a.mx || oldY != a.my
+	if moved && a.legendAt(oldX, oldY) != a.legendAt(a.mx, a.my) {
+		a.redraw = true
+	}
 	if a.notice == 1 || (a.hover != "" && a.hoverTicks == 30) ||
 		len(inpututil.AppendJustPressedKeys(nil)) > 0 ||
 		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) ||
@@ -623,6 +662,15 @@ func (a *app) Update() error {
 	}
 	tip := ""
 	shape := ebiten.CursorShapeDefault
+	if !a.collapsed && !a.menu && !a.unitMenu {
+		r := a.plotBounds()
+		if r.contains(a.mx, a.my) {
+			shape = ebiten.CursorShapeCrosshair
+		}
+		if moved && (r.contains(a.mx, a.my) || r.contains(oldX, oldY)) {
+			a.traceChanged, a.instrumentsChanged = true, true
+		}
+	}
 	pin := false
 	if hover >= 0 {
 		tip = a.targets[hover].tip
@@ -677,7 +725,7 @@ func (a *app) Update() error {
 	}
 	down := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft)
 	if a.sliding {
-		a.moveWiper(a.mx)
+		a.moveSlider(a.mx)
 		a.sliding = down
 		if !down {
 			a.redraw = true
@@ -731,11 +779,11 @@ func (a *app) hint() string {
 	if a.fault != nil {
 		return a.fault.Error()
 	}
-	if a.edit == "value" || a.edit == "frequency" {
+	if a.edit == "value" || a.edit == "frequency" || a.edit == "secondary" || a.edit == "trigger" {
 		return "Enter to apply - Esc to cancel - SI prefixes: p, n, u, m, k, M"
 	}
 	if a.edit == "color" {
-		return "LED colour - Enter #RRGGBB - Esc to cancel"
+		return "Colour - Enter #RRGGBB - Esc to cancel"
 	}
 	if a.edit == "text" || a.edit == "chipName" || a.edit == "pinLabel" {
 		return "Enter to apply - Esc to cancel"
@@ -748,6 +796,12 @@ func (a *app) hint() string {
 	}
 	if a.tool == "pan" {
 		return "Drag to pan - Scroll to zoom - F resets the view"
+	}
+	if a.tool == "ammeter" {
+		return "Place in series or align both pins on a wire - R rotates - Current enters +"
+	}
+	if a.tool == "voltmeter" || a.tool == "probe" {
+		return "Connect + to the signal and - to its reference - R rotates"
 	}
 	if a.tool != "select" {
 		return fmt.Sprintf("Click to place %s - R rotates - X/Y mirror - Esc cancels", toolName(a.tool))

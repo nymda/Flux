@@ -20,7 +20,7 @@ func (c *Circuit) references(parts []Component, root func(string) string, parent
 	add(Ground)
 	for _, p := range parts {
 		switch p.(type) {
-		case *VoltageSource, *SineSource:
+		case *VoltageSource, *SineSource, *PulseSource:
 			add(root(p.Definition().Nodes[1]))
 		}
 	}
@@ -31,12 +31,27 @@ func (c *Circuit) references(parts []Component, root func(string) string, parent
 		add(a)
 		zeroDrop := false
 		switch p.(type) {
-		case *Resistor, *Capacitor, *Inductor, *Switch, *Button, *Diode, *Rectifier, *Schottky, *Zener, *LED, *NMOS, *PMOS:
+		case *Resistor, *Capacitor, *Inductor, *Switch, *Button, *Diode, *Rectifier, *Schottky, *Zener, *LED, *NMOS, *PMOS,
+			*Thermistor, *Photoresistor, *Lamp, *Relay, *Thyristor, *TRIAC, *DIAC, *SparkGap:
 			zeroDrop = true
 		}
 		for i, name := range names[1:] {
 			b := root(name)
 			add(b)
+			switch p.(type) {
+			case *Transformer, *Relay:
+				// No electrical connection between the windings or from
+				// coil to contacts. An unloaded secondary can develop EMF,
+				// so transformer edges must never be contracted.
+				if i == 1 {
+					a = b
+					continue
+				}
+			case *Thyristor, *TRIAC:
+				if i == 1 {
+					a = root(names[1]) // gate returns to K or MT1
+				}
+			}
 			if a == b {
 				continue
 			}

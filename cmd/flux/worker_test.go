@@ -65,7 +65,10 @@ func TestWorkerMatchesSequentialSteps(t *testing.T) {
 func TestEditDuringSlowStep(t *testing.T) {
 	a := &app{worker: newWorker()}
 	defer a.worker.close()
-	a.open(example(0))
+	b := example(0)
+	// Use a programmable voltage source to block a trial solve.
+	b.Parts[b.index("V1")].Kind = kindDCSource
+	a.open(b)
 	entered, resume := make(chan struct{}), make(chan struct{})
 	var unblock sync.Once
 	release := func() { unblock.Do(func() { close(resume) }) }

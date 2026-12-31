@@ -13,8 +13,13 @@ func (p part) gateKind() string {
 
 func (n pinCounts) fitsGate(kind string) bool {
 	inputs := sim.GateKind(kind).Inputs()
+	if kind == "opamp" || kind == "comparator" {
+		inputs = 2
+	}
 	return inputs > 0 && n == (pinCounts{inputs, 1, 1, 1})
 }
+
+func (b *board) fixedPins() bool { return b != nil && (b.Gate != "" || b.FixedPins) }
 
 // The first CMOS templates had no symbol metadata. Recognize their port
 // layout and devices on load. Their pins must stay at the original coordinates

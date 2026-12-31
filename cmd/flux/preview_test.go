@@ -63,12 +63,21 @@ func (p *preview) Draw(dst *screen) {
 	for _, ex := range []struct {
 		index int
 		name  string
-	}{{4, "opamp"}, {5, "logic"}, {6, "divider"}, {7, "chip"}, {8, "cmos"}} {
+	}{{4, "opamp"}, {5, "logic"}, {6, "divider"}, {7, "chip"}, {8, "cmos"}, {9, "relay"}, {10, "555"}} {
 		a := &app{}
 		a.open(example(ex.index))
 		a.Layout(im.Bounds().Dx(), im.Bounds().Dy())
-		if ex.index == 8 {
-			for i := range 5 {
+		if ex.index == 10 {
+			for i := range len(groups) - 3 {
+				a.toggleGroup(i)
+			}
+			a.selectOne(a.index("X1"))
+		} else if ex.index == 9 {
+			a.toggleGroup(0)
+			a.toggleGroup(1)
+			a.selectOne(a.index("K1"))
+		} else if ex.index == 8 {
+			for i := range len(groups) - 2 {
 				a.toggleGroup(i)
 			}
 			a.selectOne(a.index("X1"))
@@ -77,17 +86,74 @@ func (p *preview) Draw(dst *screen) {
 		} else if ex.index != 6 {
 			_, a.scroll = a.paletteSize()
 		}
-		for range 215 {
+		for j := range 215 {
+			if ex.index == 9 && j == 80 {
+				if a.readings[a.index("LP1")].alpha < 150 || a.readings[a.index("LP2")].alpha != 0 {
+					p.err = fmt.Errorf("relay normally closed contact")
+					return
+				}
+				a.operate(a.index("S1"))
+			}
 			a.submit(maxBatch)
 		}
 		if a.fault != nil {
 			p.err = a.fault
 			return
 		}
+		if ex.index == 9 && (a.readings[a.index("LP2")].alpha < 180 || a.readings[a.index("LP1")].alpha > 100) {
+			p.err = fmt.Errorf("relay lamp changeover: LP1=%d, LP2=%d", a.readings[a.index("LP1")].alpha, a.readings[a.index("LP2")].alpha)
+			return
+		}
 		a.Draw(dst)
 		dst.ReadPixels(im.Pix)
 		if p.err = savePreview(ex.name, im); p.err != nil {
 			return
+		}
+		if ex.index == 10 {
+			cell := a.legendCell(1)
+			a.mx, a.my = cell.x+cell.w/2, cell.y+cell.h/2
+			a.redraw = true
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview("scope-locate", im); p.err != nil {
+				return
+			}
+			a.scopePanel, a.timing = "Measure", true
+			r := a.plotBounds()
+			a.mx, a.my = r.x+r.w/2, r.y+r.h/2
+			a.redraw = true
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview("scope-measure", im); p.err != nil {
+				return
+			}
+			a.scopePanel = "Trigger"
+			a.armTrigger()
+			for i := 0; i < 40 && a.running; i++ {
+				a.submit(maxBatch)
+			}
+			if !a.triggered || a.running {
+				p.err = fmt.Errorf("555 trigger failed")
+				return
+			}
+			a.mx, a.my = 0, 0
+			a.redraw = true
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview("scope-trigger", im); p.err != nil {
+				return
+			}
+			a.scopePanel = ""
+			a.notice = 0
+			a.enterChip(a.index("X1"))
+			for range 80 {
+				a.submit(maxBatch)
+			}
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview("555-internal", im); p.err != nil {
+				return
+			}
 		}
 		if ex.index == 8 {
 			a.enterChip(a.index("X1"))
@@ -193,9 +259,20 @@ func checkControls(size image.Point) error {
 	if !click(x-28, 375) || !a.collapsed || !click(x-28, header+a.canvas.h+24) || a.collapsed || header+a.canvas.h != 350 {
 		return fmt.Errorf("scope restore failed")
 	}
+	row := a.plotBounds().y + 38 - 31
+	if !click(left+40, 378) || a.scopePanel != "Measure" || !click(left+44, row) || a.measureCh != 1 || !click(left+110, row) || !a.timing {
+		return fmt.Errorf("scope measurements unreachable")
+	}
+	if !click(left+120, 378) || a.scopePanel != "Trigger" || !click(left+44, row) || a.triggerCh != 1 || !click(left+110, row) || a.edgeMode != 1 || !click(left+270, row) || a.edit != "trigger" {
+		return fmt.Errorf("trigger settings unreachable")
+	}
+	a.replace, a.buffer = false, "250mV"
+	if !a.commitEdit() || !click(x-70, row) || !a.running || a.armed == nil || a.armed.level != .25 || !click(x-70, row) || a.armed != nil {
+		return fmt.Errorf("arming and disarming")
+	}
 	a.open(example(6))
 	draw()
-	r := a.wiperTrack()
+	r := a.sliderTrack()
 	if !click(r.x+r.w, r.y+12) || !a.sliding || a.Parts[a.selected].Wiper != 1 {
 		return fmt.Errorf("wiper control failed")
 	}
@@ -205,11 +282,11 @@ func checkControls(size image.Point) error {
 	}
 	a.selectOne(a.index("V1"))
 	draw()
-	if !click(x+45, 225+frequencyOffset) || a.edit != "frequency" {
+	if !click(x+45, 225+secondFieldOffset) || a.edit != "frequency" {
 		return fmt.Errorf("frequency control failed")
 	}
 	a.edit = ""
-	if !click(x+145, 225+frequencyOffset) || !a.frequencyMenu || !click(x+140, header+183+frequencyOffset+4+2*30+15) || a.Parts[a.selected].Frequency != .1 {
+	if !click(x+145, 225+secondFieldOffset) || !a.secondUnitMenu || !click(x+140, header+183+secondFieldOffset+4+2*30+15) || a.Parts[a.selected].Frequency != .1 {
 		return fmt.Errorf("frequency unit dropdown failed")
 	}
 	a.open(example(7))
@@ -246,23 +323,97 @@ func checkControls(size image.Point) error {
 	}
 	a.search = "cmos"
 	draw()
-	row, _ := a.paletteSize()
-	if !click(80, paletteTop+groupHeight+row+row/2) || a.tool != "CMOS NOT" {
+	row, _ = a.paletteSize()
+	if !click(80, paletteTop+groupHeight+3*row+row/2) || a.tool != "CMOS NOT" {
 		return fmt.Errorf("collapsed group search")
 	}
-	if !click(180, header+73) || !a.folded[5] || !click(175, paletteTop+5*groupHeight+14) || a.folded[5] {
+	blocks := len(groups) - 2
+	if !click(180, header+73) || !a.folded[blocks] || !click(175, paletteTop+blocks*groupHeight+14) || a.folded[blocks] {
 		return fmt.Errorf("restore blocks")
 	}
 	row, _ = a.paletteSize()
-	if !click(80, paletteTop+6*groupHeight+2*row+row/2) || a.tool != "CMOS BUF" {
+	if !click(80, paletteTop+(blocks+1)*groupHeight+2*row+row/2) || a.tool != "CMOS BUF" {
 		return fmt.Errorf("expanded blocks")
 	}
-	if !click(45, paletteTop+5*groupHeight+14) || !click(45, paletteTop+6*groupHeight+14) {
+	if !click(45, paletteTop+blocks*groupHeight+14) || !click(45, paletteTop+(blocks+1)*groupHeight+14) {
 		return fmt.Errorf("ideal heading")
 	}
 	row, _ = a.paletteSize()
-	if !click(80, paletteTop+7*groupHeight+row+row/2) || a.tool != "BUF" {
+	if !click(80, paletteTop+len(groups)*groupHeight+row+row/2) || a.tool != "BUF" {
 		return fmt.Errorf("expanded ideal blocks")
+	}
+	// Opposite wire orientations, two different colours. The two-tone
+	// pattern must continue uninterrupted across both resistor pins.
+	b := blank()
+	b.add(part{Kind: "power", At: point{-6, 0}, Value: 5})
+	b.add(part{Kind: "wire", At: point{-6, 0}, End: point{-2, 0}, WireColor: "#FF5353"})
+	b.add(part{Kind: kindResistor, Value: 1000})
+	b.add(part{Kind: "wire", At: point{6, 0}, End: point{2, 0}, WireColor: "#4DA6FF"})
+	b.add(part{Kind: "ground", At: point{6, 0}})
+	a.open(b)
+	a.once()
+	draw()
+	for i, q := range a.Parts[2].pins() {
+		tip := a.screen(q)
+		base := a.Parts[1+i*2].wireInk()
+		baseCount := 0
+		outward := 2*i - 1
+		for offset := -6; offset < wirePeriod; offset++ {
+			x := tip.X + outward*offset
+			pixel := img.At(x, tip.Y)
+			if offset >= 0 && pixel == base {
+				baseCount++
+			}
+			if offset < 0 && pixel != img.At(x+outward*wirePeriod, tip.Y) {
+				return fmt.Errorf("stripe discontinuity at pin %d, x=%d", i, x)
+			}
+			if i == 0 && pixel != base && pixel.(ink).G < 220 {
+				return fmt.Errorf("dim 5 V highlight: %v", pixel)
+			}
+		}
+		if baseCount != 2*wirePeriod/3 {
+			return fmt.Errorf("pin %d: %d / %d base pixels", i, baseCount, wirePeriod)
+		}
+	}
+	// A fixed-colour anchor must not prevent group colour edits.
+	b.add(part{Kind: "LED", At: point{0, 4}, Value: 2})
+	a.open(b)
+	a.selectSet(map[int]bool{1: true, 2: true, 5: true}, 2)
+	draw()
+	owner, undo, resistor := a.sim.Circuit, len(a.undo), a.Parts[2]
+	if c, ok := a.selectionColor(); !ok || c != "" || !click(x+136, header+159) {
+		return fmt.Errorf("mixed selection colour control")
+	}
+	if a.Parts[1].WireColor != ledColors[0] || a.Parts[5].ledColor() != ledColors[0] || a.Parts[2] != resistor || len(a.undo) != undo+1 {
+		return fmt.Errorf("group swatch edit")
+	}
+	if !click(x+52, header+169) || a.edit != "color" {
+		return fmt.Errorf("group hex field")
+	}
+	a.buffer, a.replace = "#12ab34", false
+	if !a.commitEdit() || a.Parts[1].WireColor != "#12AB34" || a.Parts[5].LEDColor != "#12AB34" || a.Parts[3].WireColor != "#4DA6FF" || a.sim.Circuit != owner {
+		return fmt.Errorf("group hex edit")
+	}
+	a.restore(false)
+	if a.Parts[1].WireColor != ledColors[0] || a.Parts[5].ledColor() != ledColors[0] {
+		return fmt.Errorf("group colour undo")
+	}
+	a.selectSet(map[int]bool{0: true, 2: true}, 2)
+	draw()
+	if _, ok := a.selectionColor(); ok || click(x+136, header+159) {
+		return fmt.Errorf("fixed-colour selection enabled swatches")
+	}
+	a.open(deviceBoard())
+	a.selectOne(a.index("LDR1"))
+	draw()
+	if !click(r.x+r.w, r.y+12) || a.Parts[a.selected].Lux != 1e5 {
+		return fmt.Errorf("illumination slider")
+	}
+	a.sliding = false
+	a.selectOne(a.index("TR1"))
+	draw()
+	if !click(x+45, 225+secondFieldOffset) || a.edit != "secondary" {
+		return fmt.Errorf("secondary turns control")
 	}
 	return nil
 }
@@ -280,10 +431,13 @@ func savePreview(name string, im image.Image) error {
 // the scope and the inspector. Shorter values expose stale digits.
 func checkPartialDraw(size image.Point) error {
 	a := newApp()
+	a.scopePanel = "Measure"
 	a.selected = a.index("D1")
 	a.Layout(size.X, size.Y)
 	dst := ebiten.NewImage(size.X, size.Y)
 	defer dst.Deallocate()
+	rplot := a.plotBounds()
+	a.mx, a.my = rplot.x+rplot.w/2, rplot.y
 	a.Draw(dst)
 	a.tick += 2
 	a.seconds = 0

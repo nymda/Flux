@@ -203,9 +203,10 @@ func TestActivePartsInEditor(t *testing.T) {
 		}
 		if exampleID == 4 {
 			if math.Abs(a.sim.volts("U1")-4) > .002 {
-				t.Fatal("gain error")
+				t.Fatalf("gain error: output %g V", a.sim.volts("U1"))
 			}
 			a.Parts[a.selected].Kind = "ideal"
+			a.Parts[a.selected].Chip = nil
 			a.rebuild()
 			a.once()
 			if math.Abs(a.sim.volts("U1")-4) > 1e-10 {

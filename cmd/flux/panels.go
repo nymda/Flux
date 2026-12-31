@@ -33,7 +33,7 @@ func (a *app) iconButton(dst *screen, x, y int, name, tip string, active, enable
 }
 func (a *app) Draw(dst *screen) {
 	// The screen is retained between draws. With no interaction only the
-	// live readings, traces, clock and LED brightness can change.
+	// live readings, traces, clock and board indicators can change.
 	// Rate-limit passive instrument updates only. Input and manual steps
 	// draw immediately, independent of the display refresh rate.
 	interval := uint64(2)
@@ -44,16 +44,20 @@ func (a *app) Draw(dst *screen) {
 		return
 	}
 	a.lastPaint = a.tick
-	full := a.redraw || a.indicatorsChanged || a.menu || a.unitMenu || (a.hover != "" && a.hoverTicks > 30)
+	full := a.redraw || a.menu || a.unitMenu || (a.hover != "" && a.hoverTicks > 30)
+	boardChanged := a.indicatorsChanged
 	trace, readings := a.traceChanged, a.readingChanged
 	a.traceChanged, a.readingChanged = false, false
 	a.redraw, a.instrumentsChanged, a.indicatorsChanged = false, false, false
 	if !full {
+		if boardChanged {
+			a.drawBoard(dst)
+		}
 		fill(dst, rect{a.w - 377, 18, 118, 31}, panel)
 		a.clock(dst)
 		if readings && a.selected >= 0 && a.group == nil {
 			y := a.inspectorSection()
-			if a.Parts[a.selected].Kind == "opamp" {
+			if a.Parts[a.selected].Kind == "opamp" || a.Parts[a.selected].analogBlock() {
 				a.rails(dst, a.w-right+20, header+128)
 			}
 			fill(dst, rect{a.w - right + 2, y + 35, right - 2, 103}, panel)
@@ -86,7 +90,11 @@ func (a *app) Draw(dst *screen) {
 	}
 	details := fmt.Sprintf("%d parts | dt %g us", len(a.Parts), step*1000000)
 	if a.sim.autoRef != "" {
-		details = "0V at " + a.sim.autoRef + " (-) | " + details
+		ref := " (-)"
+		if _, sine := a.sim.models[a.sim.autoRef].(*sim.SineSource); sine {
+			ref = " pin 2"
+		}
+		details = "0V at " + a.sim.autoRef + ref + " | " + details
 	}
 	number(dst, details, a.w-18, y+16, 13, muted)
 	if a.menu {
@@ -187,16 +195,27 @@ const groupHeight = 28
 
 var groups = [...][]string{
 	{"LABELS & METERS", "label", "voltmeter", "ammeter", "probe"},
-	{"BASIC", "wire", "power", "ground", kindResistor, "pot", kindCapacitor, kindInductor, kindDCSource, "pulse", "sine", "chip"},
-	{"INPUT & OUTPUT", "switch", "button", "LED"},
-	{"DIODES", "rectifier", "zener", "schottky"},
+	{"BASIC", "wire", "power", "ground", kindResistor, "pot", kindCapacitor, kindInductor, "transformer", kindDCSource, "pulse", "sine", "chip"},
+	{"INPUT & OUTPUT", "switch", "button", "LED", "lamp", "relay", "photoresistor", "thermistor", "sparkGap"},
+	{"DIODES", "rectifier", "zener", "schottky", "photodiode"},
 	{"TRANSISTORS", "NMOS", "PMOS", "NPN", "PNP"},
+	{"THYRISTORS", "thyristor", "triac", "diac"},
+	{"ICs", timer555},
 	{"BLOCKS", "opamp", "comparator",
 		"CMOS BUF", "CMOS NOT", "CMOS AND", "CMOS NAND", "CMOS OR", "CMOS NOR", "CMOS XOR", "CMOS XNOR"},
 	{"BLOCKS - IDEAL", "ideal", "BUF", "NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR"},
 }
 
 func toolName(kind string) string {
+	if kind == timer555 {
+		return "555 timer"
+	}
+	if kind == "opamp" {
+		return "CMOS op-amp"
+	}
+	if kind == "comparator" {
+		return "CMOS comparator"
+	}
 	if kind == "CMOS BUF" {
 		return "CMOS buffer"
 	}
@@ -218,6 +237,9 @@ func (a *app) matches(group, kind string) bool {
 		return true
 	}
 	if kind == "pot" && strings.Contains("potentiometer", query) {
+		return true
+	}
+	if kind == "photoresistor" && query == "ldr" || kind == "thyristor" && query == "scr" || kind == "thermistor" && query == "ntc" || kind == "lamp" && strings.Contains("filament", query) {
 		return true
 	}
 	base := strings.TrimPrefix(kind, "CMOS ")
@@ -354,6 +376,9 @@ func (a *app) library(dst *screen) {
 			}
 			sx, sy, u := 34, y, 7.5
 			symbolKind := strings.TrimPrefix(kind, "CMOS ")
+			if kind == timer555 {
+				symbolKind = "chip"
+			}
 			if (part{Kind: symbolKind}).hasOutput() {
 				u = 6.7
 			}
@@ -369,15 +394,17 @@ func (a *app) library(dst *screen) {
 				u = 11
 			case "chip":
 				u = 6.4
-			case "voltmeter", "ammeter", "probe":
-				sy -= 2
 			case kindDCSource, "pulse", "sine", "pot":
 				u = 6.4
 			case "NPN", "PNP", "PMOS", "NMOS":
 				sx += 5
 				u = 6.4
 			}
-			symbol(dst, part{Kind: symbolKind, Turn: turn, Wiper: .33}, sx, sy, u, ic, ic, 0)
+			glyph := part{Kind: symbolKind, Turn: turn, Wiper: .33}
+			if kind == "comparator" {
+				glyph.Chip = &board{Gate: kind}
+			}
+			symbol(dst, glyph, sx, sy, u, ic, ic, 0)
 			txt(dst, toolName(kind), 62, y, 15, clr)
 			for _, shortcut := range placementKeys {
 				if shortcut.kind == kind {
@@ -396,32 +423,44 @@ func (a *app) library(dst *screen) {
 	}
 }
 
-func (a *app) colorControl(dst *screen, p part, x, y int) {
-	color := p.ledColor()
-	value, _ := parseColor(color)
+func (a *app) colorControl(dst *screen, x, y int) {
+	color, enabled := a.selectionColor()
 	r := rect{x, y, 98, 30}
-	hot := a.action(r, "LED colour  #RRGGBB", func() {
-		a.edit, a.buffer, a.replace = "color", color, true
+	hot := enabled && a.action(r, "Colour  #RRGGBB", func() {
+		a.beginText("color", color)
 	})
 	outline := border
 	if hot || a.edit == "color" {
 		outline = blue
 	}
 	frame(dst, r, 6, bg, outline)
-	circle(dst, x+15, y+15, 7, rgb(value))
-	ring(dst, x+15, y+15, 7, 1, muted)
+	if value, ok := parseColor(color); ok {
+		circle(dst, x+15, y+15, 7, rgb(value))
+		ring(dst, x+15, y+15, 7, 1, muted)
+	}
+	display := color
 	if a.edit == "color" {
-		color = a.buffer + "|"
+		display = a.buffer + "|"
 		if a.replace {
 			box(dst, rect{x + 25, y + 4, 67, 22}, 4, blueBg)
 		}
+	} else if !enabled {
+		mid(dst, "N/A", x+49, y+15, 14, dim)
+	} else if color == "" {
+		mid(dst, "Mixed", x+49, y+15, 14, soft)
 	}
-	number(dst, color, x+90, y+16, 14, white)
+	if display != "" {
+		number(dst, display, x+90, y+16, 14, white)
+	}
 	for i, hex := range ledColors {
 		cx := x + 116 + 25*(i%4)
 		y := y - 10 + 20*(i/4)
-		hot := a.action(rect{cx - 10, y + 5, 20, 20}, hex, func() { a.setLEDColor(hex) })
-		if hot || p.ledColor() == hex {
+		if !enabled {
+			circle(dst, cx, y+15, 7, border)
+			continue
+		}
+		hot := a.action(rect{cx - 10, y + 5, 20, 20}, hex, func() { a.setPartColor(hex) })
+		if hot || color == hex {
 			ring(dst, cx, y+15, 9, 1.4, white)
 		}
 		v, _ := parseColor(hex)
@@ -429,39 +468,75 @@ func (a *app) colorControl(dst *screen, p part, x, y int) {
 	}
 }
 
-const frequencyOffset = 66
+const secondFieldOffset = 66
 
-func (a *app) wiperTrack() rect {
+func (p part) hasSlider() bool {
+	switch p.Kind {
+	case "pot", "photoresistor", "photodiode", "thermistor", "sparkGap":
+		return true
+	}
+	return false
+}
+
+func (a *app) sliderTrack() rect {
 	return rect{a.w - right + 42, header + 215, right - 84, 28}
 }
 
-func (a *app) moveWiper(mx int) {
-	r := a.wiperTrack()
-	position := math.Round(100*float64(max(0, min(r.w, mx-r.x)))/float64(r.w)) / 100
+func (a *app) moveSlider(mx int) {
+	r := a.sliderTrack()
+	position := float64(max(0, min(r.w, mx-r.x))) / float64(r.w)
 	p := &a.Parts[a.selected]
-	if p.Wiper == position {
+	next := *p
+	switch p.Kind {
+	case "pot":
+		next.Wiper = math.Round(100*position) / 100
+	case "photoresistor", "photodiode":
+		// Log scale from darkness to direct sunlight.
+		next.Lux = math.Round(math.Pow(100001, position) - 1)
+	case "thermistor":
+		next.Celsius = math.Round(200*position) - 50
+	case "sparkGap":
+		next.Value = math.Round(math.Pow(1e5, position)*10) / 10
+		next.Unit = ""
+	default:
+		return
+	}
+	if next == *p {
 		return
 	}
 	if !a.sliderChanged {
 		a.remember(a.clone())
 		a.sliderChanged = true
 	}
-	p.Wiper = position
+	*p = next
 	a.inputsChanged, a.redraw = true, true
 }
 
-func (a *app) wiperControl(dst *screen, p part) {
-	r := a.wiperTrack()
+func (a *app) sliderControl(dst *screen, p part) {
+	title, value, position := "Wiper position", fmt.Sprintf("%.0f%%", 100*p.Wiper), p.Wiper
+	lo, hi := "A", "B"
+	switch p.Kind {
+	case "photoresistor", "photodiode":
+		title, value, position = "Illumination", eng(p.Lux, "lx"), math.Log1p(p.Lux)/math.Log(100001)
+	case "thermistor":
+		title, value, position = "Temperature", fmt.Sprintf("%g C", p.Celsius), (p.Celsius+50)/200
+	case "sparkGap":
+		title, value, position = "Breakdown", eng(p.Value, "V"), math.Log10(p.Value)/5
+	}
+	if p.Kind != "pot" {
+		lo, hi = "-", "+"
+	}
+	r := a.sliderTrack()
 	y := r.y + r.h/2
-	x := r.x + int(math.Round(float64(r.w)*p.Wiper))
-	hot := a.action(rect{r.x - 10, r.y, r.w + 20, r.h}, "Drag to move the wiper", func() {
+	x := r.x + int(math.Round(float64(r.w)*max(0, min(1, position))))
+	hot := a.action(rect{r.x - 10, r.y, r.w + 20, r.h}, "Drag to adjust "+strings.ToLower(title), func() {
 		a.sliding, a.sliderChanged = true, false
-		a.moveWiper(a.mx)
+		a.moveSlider(a.mx)
 	})
-	txt(dst, "Wiper position", r.x-22, y-30, 13, muted)
-	number(dst, fmt.Sprintf("%.0f%%", 100*p.Wiper), r.x+r.w+22, y-30, 14, white)
-	mid(dst, "A", r.x-17, y, 13, soft)
-	mid(dst, "B", r.x+r.w+17, y, 13, soft)
+	txt(dst, title, r.x-22, y-30, 13, muted)
+	number(dst, value, r.x+r.w+22, y-30, 14, white)
+	mid(dst, lo, r.x-17, y, 13, soft)
+	mid(dst, hi, r.x+r.w+17, y, 13, soft)
 	box(dst, rect{r.x, y - 2, r.w, 4}, 2, border)
 	if x > r.x {
 		box(dst, rect{r.x, y - 2, x - r.x, 4}, 2, blue)
@@ -475,11 +550,12 @@ func (a *app) wiperControl(dst *screen, p part) {
 
 func (a *app) inspectorSection() int {
 	extra := 0
-	switch a.Parts[a.selected].Kind {
-	case "LED", "pot":
+	p := a.Parts[a.selected]
+	switch {
+	case p.Kind == "LED", p.Kind == "wire", p.hasSlider():
 		extra = 48
-	case "sine":
-		extra = frequencyOffset
+	case p.Kind == "sine", p.Kind == "pulse", p.Kind == "transformer", p.Kind == "lamp":
+		extra = secondFieldOffset
 	}
 	return header + 203 + extra
 }
@@ -501,6 +577,10 @@ func (a *app) inspector(dst *screen) {
 		a.iconButton(dst, x+149, y, "rotate", "Rotate selection  R", false, true, a.rotate)
 		a.iconButton(dst, x+189, y, "delete", "Delete selection  Del", false, true, a.remove)
 		fill(dst, rect{x, y + 31, right - 40, 1}, edge)
+		txt(dst, "Wire and LED colour", x, y+56, 13, muted)
+		a.colorControl(dst, x, y+76)
+		y += 96
+		fill(dst, rect{x, y + 31, right - 40, 1}, edge)
 		for i, s := range []string{"Drag a highlighted part", "to move the selection.", "", "Ctrl+C copies the selection.", "Ctrl+V previews a copy.", "X / Y mirror the selection.", "", "Shift-click to add or remove.", "Esc clears the selection."} {
 			txt(dst, s, x, y+57+i*22, 14, soft)
 		}
@@ -519,10 +599,22 @@ func (a *app) inspector(dst *screen) {
 		dy = 6
 	}
 	glyph := part{Kind: p.Kind, Wiper: p.Wiper}
+	if p.is555() {
+		info.name = toolName(timer555)
+	}
+	if p.SampleGate && (p.Kind == "NMOS" || p.Kind == "PMOS") {
+		info.property = "Threshold (1-step gate delay)"
+	}
 	if gate := p.gateKind(); gate != "" {
 		glyph.Kind = gate
 		glyph.Chip = &board{Gate: gate}
 		info.name = toolName("CMOS " + gate)
+		if gate == "opamp" {
+			info.name = toolName(gate)
+		}
+		if gate == "comparator" {
+			info.name = library[gate].name
+		}
 	}
 	symbol(dst, glyph, x+21, y+dy, 8, blue, blue, 0)
 	strong(dst, info.name, x+54, y-10, 16, white)
@@ -532,11 +624,14 @@ func (a *app) inspector(dst *screen) {
 	}
 	w := right - 40
 	y += 51
-	if p.Kind == "chip" {
+	if p.analogBlock() {
+		a.rails(dst, x, y)
+		a.iconButton(dst, x+w-17, y+14, "rotate", "Rotate  R", false, true, a.rotate)
+		a.iconButton(dst, x+w-17, y+49, "grid", "Edit CMOS circuit", false, true, func() { a.enterChip(a.selected) })
+	} else if p.Kind == "chip" {
 		a.chipInspector(dst, p, x, y)
 		return
-	}
-	if p.Kind == "label" || p.Kind == "port" {
+	} else if p.Kind == "label" || p.Kind == "port" {
 		title := "Label text"
 		if p.Kind == "port" {
 			title = fmt.Sprintf("Pin %s%d label", p.Side, p.Number)
@@ -546,13 +641,17 @@ func (a *app) inspector(dst *screen) {
 			return
 		}
 		a.iconButton(dst, x+w-17, header+77, "rotate", "Rotate  R", false, true, a.rotate)
-	} else if p.Kind == "ammeter" || p.Kind == "voltmeter" || p.Kind == "probe" {
+	} else if p.Kind == "ammeter" || p.Kind == "nodeMeter" || p.isVoltmeter() || p.isProbe() {
 		desc := []string{"Voltage relative to", "ground"}
-		if p.Kind == "ammeter" {
+		switch p.Kind {
+		case "ammeter":
+			desc = []string{"Connect in series", "10 mOhm shunt"}
+		case "nodeMeter":
 			desc = []string{"Total current through", "the connected node"}
-		}
-		if p.Kind == "probe" {
+		case "nodeProbe":
 			desc = []string{"Select a channel for", "this node below"}
+		case "voltmeter", "probe":
+			desc = []string{"+ Signal   - Reference", eng(p.inputOhms(), "Ohm") + " input"}
 		}
 		for i, s := range desc {
 			txt(dst, s, x, y+9+22*i, 14, soft)
@@ -591,14 +690,21 @@ func (a *app) inspector(dst *screen) {
 			txt(dst, p.ID, x, y+32, 15, white)
 		}
 		a.iconButton(dst, x+w-17, y+34, "rotate", "Rotate  R", false, true, a.rotate)
-		switch p.Kind {
-		case "LED":
-			a.colorControl(dst, p, x, y+68)
-		case "pot":
-			a.wiperControl(dst, p)
-		case "sine":
-			txt(dst, "Frequency", x, y+frequencyOffset, 13, muted)
-			r.y += frequencyOffset
+		switch {
+		case p.Kind == "LED", p.Kind == "wire":
+			a.colorControl(dst, x, y+68)
+		case p.hasSlider():
+			a.sliderControl(dst, p)
+		case p.Kind == "sine", p.Kind == "pulse", p.Kind == "transformer", p.Kind == "lamp":
+			title := "Frequency"
+			if p.Kind == "transformer" {
+				title = "Secondary turns"
+			}
+			if p.Kind == "lamp" {
+				title = "Rated power"
+			}
+			txt(dst, title, x, y+secondFieldOffset, 13, muted)
+			r.y += secondFieldOffset
 			a.valueControl(dst, p.field(true), r)
 		}
 	}
@@ -606,7 +712,7 @@ func (a *app) inspector(dst *screen) {
 	fill(dst, rect{x, y, w, 1}, edge)
 	strong(dst, "MEASUREMENTS", x, y+25, 11, muted)
 	a.measurements(dst)
-	if !a.readings[a.selected].hasCurrent && p.Kind != "wire" && p.Kind != "probe" && p.Kind != "voltmeter" && p.Kind != "port" {
+	if !a.readings[a.selected].hasCurrent && p.Kind != "wire" && !p.isProbe() && !p.isVoltmeter() && p.Kind != "port" {
 		return
 	}
 	y += 138
@@ -636,9 +742,13 @@ func (a *app) rails(dst *screen, x, y int) {
 		title, clr = "Supply off", gold
 	}
 	txt(dst, title, x, y, 13, clr)
+	names := [2]string{"VS+", "VS-"}
+	if a.Parts[a.selected].is555() {
+		names = [2]string{"VCC", "GND"}
+	}
 	for i, volts := range []float64{r.positive, r.negative} {
 		row := y + 22 + i*20
-		txt(dst, []string{"VS+", "VS-"}[i], x, row, 14, soft)
+		txt(dst, names[i], x, row, 14, soft)
 		number(dst, eng(volts, "V"), x+148, row, 15, white)
 	}
 }
@@ -647,17 +757,32 @@ func (a *app) measurements(dst *screen) {
 	y := a.inspectorSection()
 	p, r := a.Parts[a.selected], a.readings[a.selected]
 	vlabel, ilabel := "Voltage", "Current"
-	if p.hasOutput() {
+	if p.hasOutput() || p.analogBlock() {
 		vlabel, ilabel = "Output", "Output I"
 	}
 	switch p.Kind {
-	case "wire", "voltmeter", "ammeter", "probe", "port":
+	case "ammeter":
+		vlabel = "Voltage drop"
+	case "voltmeter", "probe":
+		vlabel, ilabel = "V(+) - V(-)", "Input current"
+	case "wire", "nodeVoltmeter", "nodeMeter", "nodeProbe", "port":
 		vlabel = "Node voltage"
-		if p.Kind == "ammeter" {
+		if p.Kind == "wire" && r.hasCurrent {
+			ilabel = "Current at start"
+		}
+		if p.Kind == "nodeMeter" {
 			ilabel = "Node flow"
 		}
 	case "pot":
 		vlabel, ilabel = "Wiper voltage", "Current at A"
+	case "relay":
+		vlabel, ilabel = "Coil voltage", "Coil current"
+	case "transformer":
+		vlabel, ilabel = "Primary V", "Primary I"
+	case "thyristor":
+		vlabel, ilabel = "VAK", "Anode I"
+	case "triac":
+		vlabel, ilabel = "MT2 - MT1", "MT2 current"
 	case "NMOS", "PMOS":
 		vlabel, ilabel = "VDS", "Drain I"
 	case "NPN", "PNP":
@@ -667,7 +792,7 @@ func (a *app) measurements(dst *screen) {
 	for i, name := range []string{vlabel, ilabel, "Power"} {
 		row := y + 55 + i*29
 		txt(dst, name, a.w-right+20, row, 14, soft)
-		if !r.hasCurrent && i > 0 && !(i == 1 && p.Kind == "ammeter") {
+		if !r.hasCurrent && i > 0 && !(i == 1 && p.Kind == "nodeMeter") {
 			values[i] = "-"
 		}
 		number(dst, values[i], a.w-20, row+1, 15, white)
@@ -690,7 +815,7 @@ func (a *app) layoutScope() {
 	if height == 0 {
 		height = min(290, a.h*30/100)
 	}
-	height = max(180, min(height, a.h-header-status-230))
+	height = max(180+a.toolHeight(), min(height, a.h-header-status-230))
 	if a.collapsed {
 		height = 46
 	}
@@ -712,9 +837,12 @@ func (a *app) scope(dst *screen) {
 	top := header + a.canvas.h
 	end := a.w - right
 	fill(dst, rect{left, top, a.canvas.w, 1}, edge)
-	icon(dst, "wave", left+29, top+25, mint)
-	strong(dst, "Oscilloscope", left+49, top+24, 16, white)
 	if a.collapsed {
+		icon(dst, "wave", left+29, top+25, mint)
+		strong(dst, "Oscilloscope", left+49, top+24, 16, white)
+		if a.armed != nil {
+			txt(dst, "Trigger armed", left+180, top+24, 13, gold)
+		}
 		a.iconButton(dst, end-28, top+24, "plus", "Restore oscilloscope", false, true, a.toggleScope)
 		return
 	}
@@ -725,15 +853,54 @@ func (a *app) scope(dst *screen) {
 	}
 	box(dst, rect{left + a.canvas.w/2 - 26, top - 1, 52, 4}, 2, grip)
 	a.iconButton(dst, end-28, top+25, "minus", "Minimise oscilloscope", false, true, a.toggleScope)
-	cols := 8
+	a.scopeButtons(dst, top)
+	a.timeControl(dst, end, top+26)
+	a.plot(dst)
+}
+
+// Use the same fixed cells for names, cursor values and hover detection.
+func (a *app) legendCell(ch int) rect {
+	cols, y, height := 8, header+a.canvas.h+12, 30
 	if a.canvas.w < 1020 {
 		cols = 4
+		y, height = header+a.canvas.h+9+ch/cols*24, 21
 	}
-	cell := (a.canvas.w - 380) / cols
+	const gap = 5
+	available := a.canvas.w - 380
+	pitch := (available + gap) / cols
+	x := left + 170 + (available+gap-cols*pitch)/2 + ch%cols*pitch
+	return rect{x, y, pitch - gap, height}
+}
+
+func (a *app) legendAt(x, y int) int {
+	if !a.collapsed && !a.menu && !a.unitMenu && !a.resizing && !a.dragging && !a.boxing {
+		for i, id := range a.Channels {
+			if id != "" && a.legendCell(i).contains(x, y) {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+func (a *app) scopeLegend(dst *screen, values sample, cursor bool) {
+	hover := a.legendAt(a.mx, a.my)
 	for i, id := range a.Channels {
-		x, y := left+170+i%cols*cell, top+25
-		if cols == 4 {
-			y += i/4*23 - 5
+		r := a.legendCell(i)
+		x, y := r.x, r.y+r.h/2
+		fill(dst, rect{x - 1, r.y - 1, r.w + 2, r.h + 2}, panel)
+		back, outline := bg, border
+		if i == hover {
+			back, outline = raised, traceColors[i]
+		}
+		frame(dst, r, 5, back, outline)
+		if cursor && id != "" {
+			name := fmt.Sprintf("CH%d", i+1)
+			if r.w < 100 {
+				name = fmt.Sprint(i + 1)
+			}
+			fitText(dst, name+" "+eng(values[i], "V"), x+r.w/2, y, 13, float64(r.w-6), traceColors[i])
+			continue
 		}
 		if id == "" {
 			id = "-"
@@ -742,20 +909,33 @@ func (a *app) scope(dst *screen) {
 				id = a.Parts[j].pinName()
 			}
 		}
-		circle(dst, x, y, 4, traceColors[i])
-		strong(dst, fmt.Sprintf("CH%d", i+1), x+10, y, 12, traceColors[i])
-		txt(dst.SubImage(image.Rect(x+38, y-10, x+cell-7, y+11)).(*screen), id, x+38, y, 13, soft)
+		labelX := x + 6
+		if r.w >= 90 {
+			circle(dst, x+10, y, 3, traceColors[i])
+			labelX = x + 18
+		}
+		strong(dst, fmt.Sprintf("CH%d", i+1), labelX, y, 12, traceColors[i])
+		start, end := labelX+27, x+r.w-5
+		fitText(dst, id, (start+end)/2, y, 13, float64(end-start), soft)
 	}
-	a.timeControl(dst, end, top+26)
-	a.plot(dst)
 }
-func (a *app) plot(dst *screen) {
+func (a *app) plotBounds() rect {
 	top := header + a.canvas.h
-	x, y := left+64, top+57
+	x, y := left+64, top+57+a.toolHeight()
 	if a.canvas.w < 1020 {
 		y += 10
 	}
 	w, h := a.w-right-x-28, a.h-y-status-32
+	return rect{x, y, w + 1, h + 1}
+}
+func (a *app) plot(dst *screen) {
+	r := a.plotBounds()
+	x, y, w, h := r.x, r.y, r.w-1, r.h-1
+	values, age, cursor := a.cursorSample(r)
+	a.scopeLegend(dst, values, cursor)
+	if a.scopePanel == "Measure" {
+		a.measurementRow(dst, y-31)
+	}
 	fill(dst, rect{left, y - 10, a.canvas.w, a.h - status - y + 10}, panel)
 	fill(dst, rect{x, y, w, h}, bg)
 	lo, hi := 0.0, 5.0
@@ -816,4 +996,5 @@ func (a *app) plot(dst *screen) {
 		segment(dst, startX, startY, lastX, lastY, 2, traceColors[ch])
 		circle(dst, x+w, int(math.Round(float64(lastY))), 4, traceColors[ch])
 	}
+	a.scopeOverlay(dst, r, lo, hi, values, age, cursor)
 }

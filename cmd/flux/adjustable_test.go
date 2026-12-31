@@ -11,6 +11,50 @@ import (
 	"flux/sim"
 )
 
+func TestLivePulse(t *testing.T) {
+	b, err := decodeCircuit(strings.NewReader(`{"Parts":[{"ID":"V1","Kind":"pulse","Value":5}]}`), "")
+	if err != nil || b.Parts[0].Frequency != 50 {
+		t.Fatal("legacy pulse frequency", err)
+	}
+	a := &app{}
+	a.open(b)
+	a.selectOne(0)
+	c := a.sim.Circuit
+	for step := 25; step <= 2500; step += 25 {
+		a.submit(25)
+		if a.fault != nil || (a.readings[0].volts == 5) != (step%2000 < 1000) {
+			t.Fatal("default pulse timing", step, a.readings[0], a.fault)
+		}
+	}
+	// One quarter cycle has elapsed. At 1 kHz the next edge is 25 steps away.
+	for _, invalid := range []string{"0", "-1", "50kHz"} {
+		a.edit, a.buffer = "frequency", invalid
+		if a.commitEdit() {
+			t.Fatal("accepted", invalid)
+		}
+	}
+	a.edit, a.buffer = "frequency", "1kHz"
+	if !a.commitEdit() {
+		t.Fatal(a.message)
+	}
+	a.submit(24)
+	if a.sim.Circuit != c || a.filled != 2524 || a.readings[0].volts != 5 {
+		t.Fatal("lost phase or history")
+	}
+	a.once()
+	if a.readings[0].volts != 0 {
+		t.Fatal("missed falling edge")
+	}
+	path := filepath.Join(t.TempDir(), "pulse.flx")
+	if err := a.saveTo(path); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := loadFrom(path)
+	if err != nil || saved.Parts[0].Frequency != 1000 || saved.Parts[0].FrequencyUnit != "kHz" {
+		t.Fatal("pulse frequency round trip", err)
+	}
+}
+
 func TestLiveDivider(t *testing.T) {
 	a := &app{worker: newWorker()}
 	defer a.worker.close()
@@ -20,9 +64,9 @@ func TestLiveDivider(t *testing.T) {
 	a.submit(10)
 	// Change settings while the worker still owns the previous batch.
 	undo := len(a.undo)
-	r := a.wiperTrack()
+	r := a.sliderTrack()
 	for _, x := range []int{r.x - 10, r.x + r.w + 10, r.x + r.w/2} {
-		a.moveWiper(x)
+		a.moveSlider(x)
 	}
 	if len(a.undo) != undo+1 || a.Parts[a.selected].Wiper != .5 {
 		t.Fatal("slider gesture")

@@ -67,6 +67,7 @@ type Stamp struct {
 	x, old, older, next []float64
 	secondOrder         bool
 	delayed, idle       bool
+	pathDirection       float64
 	iteration           int
 	matrix              [][]float64
 	wide                [][]wide

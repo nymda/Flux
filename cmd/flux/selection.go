@@ -21,6 +21,28 @@ type selection struct {
 
 func (a *app) picked(i int) bool { return i >= 0 && (a.selected == i || a.group[i]) }
 func (a *app) selectOne(i int)   { a.selected = i; a.group = nil; a.pinIndex = 0 }
+
+// An empty colour with enabled=true means the selection has mixed colours.
+func (a *app) selectionColor() (color string, enabled bool) {
+	if a.group == nil {
+		if a.selected >= 0 {
+			color = a.Parts[a.selected].displayColor()
+		}
+		return color, color != ""
+	}
+	for i := range a.group {
+		c := a.Parts[i].displayColor()
+		if c == "" {
+			continue
+		}
+		if color != "" && color != c {
+			return "", true
+		}
+		color = c
+	}
+	return color, color != ""
+}
+
 func (a *app) pickedSet() map[int]bool {
 	if a.group != nil {
 		return maps.Clone(a.group)
@@ -61,9 +83,9 @@ func (p part) halfSize() (float64, float64) {
 		}
 		r := float64(p.chipRadius())
 		return r, r
-	case "label", "voltmeter", "ammeter", "probe", "port":
+	case "label", "voltmeter", "ammeter", "nodeMeter", "probe", "nodeVoltmeter", "nodeProbe", "port":
 		return p.badgeWidth(), .64
-	case "NMOS", "PMOS", "NPN", "PNP", "pot":
+	case "NMOS", "PMOS", "NPN", "PNP", "pot", "thyristor", "triac", "transformer", "relay", "photoresistor", "photodiode":
 		return 1.5, 1.6
 	}
 	if p.hasOutput() {

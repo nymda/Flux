@@ -6,6 +6,49 @@ import (
 	"strconv"
 )
 
+// When both meter pins land on one straight wire, remove the bypass.
+// Only cut an uninterrupted span. A tap inside it would be disconnected.
+func (a *app) makeMeterGap(m part) bool {
+	pins := m.pins()
+	for i, w := range a.Parts {
+		if w.Kind != "wire" || !w.touches(pins[0]) || !w.touches(pins[1]) {
+			continue
+		}
+		counts := a.nodeCounts()
+		for d := -1; d <= 1; d++ {
+			if counts[m.At.add(m.orientation().apply(point{d, 0}))] > 0 {
+				a.info("Place the ammeter clear of junctions and other pins")
+				return false
+			}
+		}
+		first, last := pins[0], pins[1]
+		if (w.At.X > w.End.X || w.At.Y > w.End.Y) != (first.X > last.X || first.Y > last.Y) {
+			first, last = last, first
+		}
+		switch {
+		case w.At == first && w.End == last:
+			if slices.Contains(a.Channels[:], w.ID) {
+				a.info("Remove the wire's scope assignment before replacing it")
+				return false
+			}
+			a.Parts = slices.Delete(a.Parts, i, i+1)
+		case w.At == first:
+			a.Parts[i].At = last
+		case w.End == last:
+			a.Parts[i].End = first
+		default:
+			if !a.roomFor(2) {
+				return false
+			}
+			a.Parts[i].End = first
+			w.At = last
+			a.add(w)
+		}
+		break
+	}
+	return true
+}
+
 func (a *app) trackBend() {
 	if a.start == nil || a.bendLocked {
 		return
@@ -50,7 +93,7 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 		if p.At.X != p.End.X && p.At.Y != p.End.Y {
 			k := p.corner()
 			p.End = k
-			second := part{Kind: "wire", At: k, End: b.Parts[i].End}
+			second := part{Kind: "wire", At: k, End: b.Parts[i].End, WireColor: p.WireColor}
 			for {
 				next++
 				second.ID = "W" + strconv.Itoa(next)
@@ -78,6 +121,9 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 		for n < len(lines) {
 			v := lines[n]
 			if v.axis != run.axis || v.line != run.line || v.lo > run.hi {
+				break
+			}
+			if v.lo == run.hi && b.Parts[run.index].displayColor() != b.Parts[v.index].displayColor() {
 				break
 			}
 			run.hi = max(run.hi, v.hi)

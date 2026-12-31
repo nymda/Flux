@@ -170,6 +170,9 @@ func (p part) chipPins() []point {
 
 func (a *app) changePins(side string, delta int) {
 	p := &a.Parts[a.selected]
+	if p.Chip.fixedPins() {
+		return
+	}
 	n := p.Chip.sideCount(side)
 	if n+delta < 0 || n+delta > maxPins {
 		return
@@ -294,6 +297,8 @@ func (a *app) leaveChip() {
 }
 
 func (a *app) switchView(selected int) {
+	a.clearTrigger()
+	a.nodes = nil
 	a.choose("select")
 	a.selectOne(selected)
 	a.lastClickID = ""
@@ -301,6 +306,7 @@ func (a *app) switchView(selected int) {
 	a.pos, a.filled, a.flatSamples = 0, 0, 0
 	a.ensureHistory()
 	a.readings = make([]reading, len(a.Parts))
+	a.connectLeads()
 	if !a.busy && a.sim.Circuit != nil {
 		a.measure()
 	}
@@ -326,7 +332,7 @@ func (a *app) roomFor(n int) bool {
 }
 
 func (b *board) assignProbe(p part) {
-	if p.Kind != "probe" {
+	if !p.isProbe() {
 		return
 	}
 	for i, id := range b.Channels {

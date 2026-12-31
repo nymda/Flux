@@ -18,6 +18,15 @@ func NewIdealOpAmp(id, plus, minus, out string) *IdealOpAmp {
 }
 
 func (o *IdealOpAmp) Stamp(s *Stamp) {
+	if s.idle || s.pins[1] == s.pins[2] {
+		// Open or shorted inputs do not determine the ideal output.
+		// Account for the weak reference in reported pin currents too.
+		s.Conductance(0, 3, 1e-12)
+		if s.matrix != nil {
+			s.add(s.first, s.first, 1)
+		}
+		return
+	}
 	if s.matrix == nil {
 		s.flow(0, 3, s.Branch(0))
 		return
@@ -25,13 +34,6 @@ func (o *IdealOpAmp) Stamp(s *Stamp) {
 	// Unlike a voltage source, the branch equation constrains the two
 	// input pins. Its unknown current flows between OUT and ground.
 	k := s.first
-	if s.idle || s.pins[1] == s.pins[2] {
-		// Open or shorted inputs do not determine the ideal output.
-		// Leave the driver idle, with a weak reference for an open OUT.
-		s.add(k, k, 1)
-		s.add(s.pins[0], s.pins[0], 1e-12)
-		return
-	}
 	s.add(s.pins[0], k, 1)
 	s.add(s.pins[3], k, -1)
 	s.add(k, s.pins[1], 1)

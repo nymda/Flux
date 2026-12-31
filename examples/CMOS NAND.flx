@@ -640,7 +640,7 @@
       "Kind": "power",
       "ID": "P3",
       "At": {
-        "X": 1,
+        "X": 7,
         "Y": -5
       },
       "End": {
@@ -682,7 +682,7 @@
       "Closed": false
     },
     {
-      "Kind": "ammeter",
+      "Kind": "seriesAmmeter",
       "ID": "AM1",
       "At": {
         "X": 4,
@@ -692,9 +692,15 @@
         "X": 0,
         "Y": 0
       },
-      "Turn": 1,
+      "Turn": 2,
       "Value": 0,
       "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W13",
+      "At": {"X": 7, "Y": -5},
+      "End": {"X": 6, "Y": -5}
     },
     {
       "Kind": "ground",
@@ -727,19 +733,24 @@
       "Closed": false
     },
     {
-      "Kind": "voltmeter",
+      "Kind": "differentialVoltmeter",
       "ID": "VM1",
       "At": {
         "X": 6,
-        "Y": -2
+        "Y": 2
       },
       "End": {
         "X": 0,
         "Y": 0
       },
-      "Turn": 0,
+      "Turn": 1,
       "Value": 0,
       "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G5",
+      "At": {"X": 6, "Y": 4}
     },
     {
       "Kind": "R",

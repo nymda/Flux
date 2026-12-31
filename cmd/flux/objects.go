@@ -20,7 +20,7 @@ func (p part) bodyCenter() point {
 
 func (p part) badge() bool {
 	switch p.Kind {
-	case "label", "ammeter", "voltmeter", "probe", "port":
+	case "label", "ammeter", "nodeMeter", "voltmeter", "probe", "nodeVoltmeter", "nodeProbe", "port":
 		return true
 	}
 	return false
@@ -30,10 +30,12 @@ func (p part) badgeWidth() float64 {
 	switch p.Kind {
 	case "label":
 		return max(1.2, .43+.18*float64(utf8.RuneCountInString(p.Text)))
-	case "probe":
+	case "probe", "nodeProbe":
 		return 1.24
 	case "port":
 		return 1.55
+	case "ammeter", "voltmeter":
+		return 1.5
 	}
 	return 1.77
 }
@@ -44,11 +46,11 @@ func (a *app) badgeText(p part, r reading, ghost bool) (string, ink) {
 		return p.Text, soft
 	case "port":
 		return p.pinName(), blue
-	case "ammeter":
+	case "ammeter", "nodeMeter":
 		return eng(r.amps, "A"), gold
-	case "voltmeter":
+	case "voltmeter", "nodeVoltmeter":
 		return eng(r.volts, "V"), mint
-	case "probe":
+	case "probe", "nodeProbe":
 		if !ghost {
 			for i, id := range a.Channels {
 				if id == p.ID {
@@ -139,6 +141,7 @@ func (a *app) drawObject(dst *screen, p part, selected, ghost bool, reading read
 	at := a.screen(p.At)
 	u := a.grid()
 	pins := p.pins()
+	paint := a.leadPainter(p, ghost)
 	fg, outline := white, border
 	if selected || ghost {
 		outline = blue
@@ -147,9 +150,9 @@ func (a *app) drawObject(dst *screen, p part, selected, ghost bool, reading read
 		for _, q := range pins {
 			tip := a.screen(q)
 			if abs(tip.X-at.X) > abs(tip.Y-at.Y) {
-				line(dst, mint, 2, tip.X, tip.Y, at.X, tip.Y)
+				paint.draw(dst, q, float32(tip.X), float32(tip.Y), float32(at.X), float32(tip.Y), 2, mint)
 			} else {
-				line(dst, mint, 2, tip.X, tip.Y, tip.X, at.Y)
+				paint.draw(dst, q, float32(tip.X), float32(tip.Y), float32(tip.X), float32(at.Y), 2, mint)
 			}
 		}
 		frame(dst, b, max(2, int(.28*u)), raised, outline)
@@ -175,9 +178,19 @@ func (a *app) drawObject(dst *screen, p part, selected, ghost bool, reading read
 		}
 	} else {
 		s, col := a.badgeText(p, reading, ghost)
-		if len(pins) > 0 {
-			tip := a.screen(pins[0])
-			line(dst, col, 2, tip.X, tip.Y, at.X, at.Y)
+		for i, q := range pins {
+			tip := a.screen(q)
+			paint.draw(dst, q, float32(tip.X), float32(tip.Y), float32(at.X), float32(at.Y), 2, col)
+			if p.twoPinMeter() && a.zoom > .33 {
+				if p.Turn%2 == 0 {
+					tip.Y -= 12
+				} else {
+					// Keep polarity marks clear of horizontal rails at the pins.
+					tip.X += 12
+					tip.Y += (at.Y - tip.Y) / 3
+				}
+				mid(dst, [2]string{"+", "-"}[i], tip.X, tip.Y, 13, col)
+			}
 			if !selected && !ghost {
 				outline = col
 			}

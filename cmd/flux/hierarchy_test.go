@@ -14,21 +14,30 @@ func TestNodeInstruments(t *testing.T) {
 		b.add(part{Kind: "power", At: point{-7, 0}, Value: supply})
 		b.add(part{Kind: "wire", At: point{-7, 0}, End: point{7, 0}})
 		for i, v := range []float64{1000, 2000} {
-			b.add(part{Kind: kindResistor, Turn: 1, At: point{i * 5, 2}, Value: v})
-			b.add(part{Kind: "ground", At: point{i * 5, 4}})
+			y := 2
+			if i == 1 {
+				y += 4
+			}
+			b.add(part{Kind: kindResistor, Turn: 1, At: point{i * 5, y}, Value: v})
+			b.add(part{Kind: "ground", At: point{i * 5, y + 2}})
 		}
-		b.add(part{Kind: "ammeter", At: point{-4, -2}})
-		b.add(part{Kind: "voltmeter", At: point{1, -2}})
-		b.add(part{Kind: "probe", At: point{7, -2}})
+		b.add(part{Kind: "ammeter", At: point{5, 2}, Turn: 1})
+		b.add(part{Kind: "voltmeter", At: point{1, -2}, Turn: 3})
+		b.add(part{Kind: "ground", At: point{1, -4}})
+		b.add(part{Kind: "probe", At: point{7, -2}, Turn: 3})
+		b.add(part{Kind: "ground", At: point{7, -4}})
 		b.add(part{Kind: "label", Text: "Supply"})
 		a := &app{}
 		a.open(b)
 		a.once()
-		if a.fault != nil || a.sim.autoRef != "" || a.Channels[0] != "PR1" || a.history[0][0] != supply || a.readings[a.index("VM1")].volts != supply {
-			t.Fatal("wrong node potential", a.fault)
+		vm := a.readings[a.index("VM1")].volts
+		if a.fault != nil || a.sim.autoRef != "" || a.Channels[0] != "PR1" || a.history[0][0] != vm || math.Abs(vm-supply) > 1e-12 {
+			t.Fatal("wrong node potential", vm, a.history[0][0], a.fault)
 		}
-		if got := a.readings[a.index("AM1")].amps; math.Abs(got-.009) > 1e-12 {
-			t.Fatal("split-node flow", got)
+		meter := a.readings[a.index("AM1")]
+		want := supply / (2000 + ammeterOhms)
+		if !meter.hasCurrent || math.Abs(meter.amps-want) > 1e-12 || math.Abs(meter.volts-ammeterOhms*want) > 1e-12 {
+			t.Fatal("signed branch current or voltage drop", meter)
 		}
 		if got, _ := a.sim.Current("R1", 0); math.Abs(got-supply/1000) > 1e-12 {
 			t.Fatal("meter loaded the node")
@@ -39,13 +48,68 @@ func TestNodeInstruments(t *testing.T) {
 		a.selectOne(a.index("PR1"))
 		a.channel(7)
 		a.once()
-		if a.Channels[0] != "" || a.history[0][7] != supply {
+		if a.Channels[0] != "" || math.Abs(a.history[0][7]-supply) > 1e-12 {
 			t.Fatal("probe reassignment")
 		}
 		a.remove()
 		if a.Channels[7] != "" {
 			t.Fatal("orphaned scope channel")
 		}
+	}
+}
+
+func TestDifferentialAC(t *testing.T) {
+	// Two stacked AC sources, no ground. Measure the upper source with
+	// opposite polarities while the middle node swings by +/-2 V.
+	b := blank()
+	b.add(part{Kind: "sine", At: point{0, 2}, Turn: 1, Value: 2, Frequency: 1000})
+	b.add(part{Kind: "sine", At: point{0, -2}, Turn: 1, Value: 3, Frequency: 1000})
+	for _, y := range []int{-4, 0} {
+		b.add(part{Kind: "wire", At: point{0, y}, End: point{10, y}})
+	}
+	b.add(part{Kind: "voltmeter", At: point{5, -2}, Turn: 1})
+	b.add(part{Kind: "probe", At: point{10, -2}, Turn: 3})
+	a := &app{}
+	a.open(b)
+	for step := 1; step <= 100; step++ {
+		a.once()
+		want := 3 * math.Sin(2*math.Pi*float64(step)/100)
+		vm, pr := a.readings[a.index("VM1")], a.readings[a.index("PR1")]
+		if a.fault != nil || math.Abs(vm.volts-want) > 1e-10 || math.Abs(pr.volts+want) > 1e-10 || a.history[step-1][0] != pr.volts {
+			t.Fatalf("step %d: meter %g, scope %g, expected %g and %g: %v", step, vm.volts, pr.volts, want, -want, a.fault)
+		}
+		if math.Abs(vm.amps-want/voltmeterOhms) > 1e-12 || math.Abs(pr.amps+want/probeOhms) > 1e-12 {
+			t.Fatal("incorrect input loading")
+		}
+	}
+}
+
+func TestAmmeterPlacement(t *testing.T) {
+	b := blank()
+	b.add(part{Kind: "power", At: point{-6, 0}, Value: 5})
+	b.add(part{Kind: "wire", At: point{6, 0}, End: point{-6, 0}, WireColor: "#FF5353"})
+	b.add(part{Kind: kindResistor, At: point{6, 2}, Turn: 1, Value: 1000})
+	b.add(part{Kind: "ground", At: point{6, 4}})
+	a := &app{}
+	a.Layout(1360, 840)
+	a.open(b.clone())
+	a.choose("ammeter")
+	atGrid(a, point{})
+	a.canvasClick(false)
+	a.once()
+	if a.fault != nil || a.index("W2") < 0 || a.Parts[a.index("W2")].WireColor != "#FF5353" || a.index("AM1") < 0 {
+		t.Fatal("failed to insert meter", a.fault)
+	}
+	if got := a.readings[a.index("AM1")].amps; math.Abs(got-5/(1000+ammeterOhms)) > 1e-12 {
+		t.Fatal("meter bypassed", got)
+	}
+	a.restore(false)
+	if !reflect.DeepEqual(b, a.board) {
+		t.Fatal("undo failed to restore original wire")
+	}
+	legacy, err := decodeCircuit(strings.NewReader(`{"Version":1,"Parts":[{"Kind":"ammeter","ID":"AM1"}]}`), "")
+	if err != nil || len(legacy.Parts[0].pins()) != 1 || legacy.Parts[0].pins()[0] != (point{0, 2}) {
+		t.Fatal("legacy meter changed wiring", err)
 	}
 }
 
@@ -58,9 +122,12 @@ func TestNestedChipRoundTrip(t *testing.T) {
 	a.once()
 	check := func(a *app, resistance float64) {
 		t.Helper()
-		want := 5 / (1000 + resistance + .01)
-		if a.fault != nil || math.Abs(a.sim.volts("PR1")-1000*want) > 1e-10 || math.Abs(a.sim.nodeFlow("AM1")-want) > 1e-12 {
-			t.Fatalf("expected %.6g A, got %g A, %g V: %v", want, a.sim.nodeFlow("AM1"), a.sim.volts("PR1"), a.fault)
+		// Two probes and one voltmeter are in parallel with the lower leg.
+		load := 1 / (.001 + 2/probeOhms + 1/voltmeterOhms)
+		want := 5 / (load + resistance + .01 + ammeterOhms)
+		got, ok := a.sim.Current("AM1", 0)
+		if a.fault != nil || !ok || math.Abs(a.sim.volts("PR1")-load*want) > 1e-9 || math.Abs(got-want) > 1e-12 {
+			t.Fatalf("expected %.6g A, got %g A, %g V: %v", want, got, a.sim.volts("PR1"), a.fault)
 		}
 	}
 	check(a, 1000)
@@ -141,12 +208,15 @@ func TestIndependentChipCopies(t *testing.T) {
 		case "REF":
 			a.add(part{Kind: "ground", At: q})
 		case "OUT":
-			a.add(part{Kind: "voltmeter", At: q.sub(point{0, 2})})
+			a.add(part{Kind: "voltmeter", At: q.add(point{0, 2}), Turn: 1})
+			a.add(part{Kind: "ground", At: q.add(point{0, 4})})
 		}
 	}
 	a.rebuild()
 	a.once()
-	if a.fault != nil || math.Abs(a.sim.volts("VM2")-4.5) > 1e-10 {
+	load := 1 / (.001 + 1/probeOhms + 1/voltmeterOhms)
+	original := a.sim.volts("VM1")
+	if a.fault != nil || math.Abs(a.sim.volts("VM2")-9*load/(1000+load)) > 1e-10 {
 		t.Fatal("copied chip disconnected", a.fault)
 	}
 	a.enterChip(a.index("X2"))
@@ -157,7 +227,7 @@ func TestIndependentChipCopies(t *testing.T) {
 	a.leaveChip()
 	a.leaveChip()
 	a.once()
-	if math.Abs(a.sim.volts("VM2")-3) > 1e-10 || math.Abs(a.sim.volts("VM1")-2.5) > .0001 {
+	if math.Abs(a.sim.volts("VM2")-9*load/(2000+load)) > 1e-10 || math.Abs(a.sim.volts("VM1")-original) > 1e-10 {
 		t.Fatal("child IDs or state leaked")
 	}
 	if !reflect.DeepEqual(a.clipboard[0].Chip, a.Parts[a.index("X1")].Chip) {

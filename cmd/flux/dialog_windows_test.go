@@ -39,6 +39,9 @@ func (d *dialogTest) Update() error {
 		user := windows.NewLazySystemDLL("user32.dll")
 		find := user.NewProc("FindWindowW")
 		post := user.NewProc("PostMessageW")
+		visible := user.NewProc("IsWindowVisible")
+		enabled := user.NewProc("IsWindowEnabled")
+		item := user.NewProc("GetDlgItem")
 		tick := time.NewTicker(250 * time.Millisecond)
 		defer tick.Stop()
 		for {
@@ -59,8 +62,14 @@ func (d *dialogTest) Update() error {
 				if cancel {
 					id = 2
 				} // IDCANCEL
-				post.Call(hwnd, 0x111, id, 0) // WM_COMMAND
-				return
+				// A cold Explorer dialog can have its title well before it
+				// accepts commands. Only act on a ready button in this process.
+				button, _, _ := item.Call(hwnd, id)
+				shown, _, _ := visible.Call(button)
+				ready, _, _ := enabled.Call(button)
+				if shown != 0 && ready != 0 {
+					post.Call(hwnd, 0x111, id, button) // WM_COMMAND
+				}
 			}
 		}
 	}()

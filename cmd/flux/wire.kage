@@ -1,0 +1,14 @@
+//kage:unit pixels
+package main
+
+func Fragment(_ vec4, p vec2, color vec4, data vec4) vec4 {
+	// Tint the middle third. The stripe is symmetric about
+	// the centre of each period so the same pattern works in reverse.
+	shade := color.rgb
+	if abs(fract(data.y) - 0.5) < 1.0/6.0 {
+		shade = data.z * color.rgb + vec3(data.w)
+	}
+	// Same round caps and width as an idle wire.
+	d := length(vec2(max(max(-p.x, p.x-data.x), 0.0), p.y))
+	return vec4(shade, 1) * clamp(1.675-d, 0.0, 1.0)
+}
