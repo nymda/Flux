@@ -1,7 +1,13 @@
 # Flux circuit simulator
 
-Vibe-Coded circuit simulator. Quite feature-rich and very fast.
-More an experiment into agentic programming than anything else. 
+Vibe-Coded circuit simulator. Quite feature-rich and very fast.  
+More an experiment into agentic programming than anything else.  
+
+Almost everything here was written by GPT 6.3 Astra, in a mix of medium and high effort modes.  
+The rest of this read-me is also GPT generated and has not been proofread.  
+The program compiles and runs on Windows. It should be cross-platform compatible but this is untested as of yet.  
+
+The code is not remotely human friendly, containing a huge amount of magic numbers and single-letter variable names.  
 
 ---
 
