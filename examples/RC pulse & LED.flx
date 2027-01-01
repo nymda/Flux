@@ -15,7 +15,8 @@
       },
       "Turn": 1,
       "Value": 5,
-      "Closed": false
+      "Closed": false,
+      "Frequency": 50
     },
     {
       "Kind": "switch",
@@ -44,8 +45,9 @@
         "Y": 0
       },
       "Turn": 0,
-      "Value": 1000,
-      "Closed": false
+      "Value": 200000,
+      "Closed": false,
+      "Unit": "kOhm"
     },
     {
       "Kind": "C",
@@ -74,8 +76,9 @@
         "Y": 0
       },
       "Turn": 0,
-      "Value": 680,
-      "Closed": false
+      "Value": 100,
+      "Closed": false,
+      "Unit": "Ohm"
     },
     {
       "Kind": "LED",
@@ -90,21 +93,6 @@
       },
       "Turn": 1,
       "Value": 2,
-      "Closed": false
-    },
-    {
-      "Kind": "ground",
-      "ID": "G1",
-      "At": {
-        "X": 0,
-        "Y": 5
-      },
-      "End": {
-        "X": 0,
-        "Y": 0
-      },
-      "Turn": 0,
-      "Value": 0,
       "Closed": false
     },
     {

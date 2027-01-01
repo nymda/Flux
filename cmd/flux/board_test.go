@@ -19,6 +19,15 @@ func example(i int) board {
 	return b
 }
 
+// The editable startup example may have different resistor values. The
+// voltage and LED brightness regressions require this specific load.
+func loadedRC() board {
+	b := example(0)
+	b.Parts[b.index("R1")].Value = 1000
+	b.Parts[b.index("R2")].Value = 680
+	return b
+}
+
 // Regression: an older save with a button, resistor and reversed horizontal
 // LED makes a complete loop without an explicit ground or colour metadata.
 func TestSavedButtonLoop(t *testing.T) {
@@ -137,6 +146,9 @@ func TestExamples(t *testing.T) {
 	}
 	for i := range 3 {
 		b := example(i)
+		if i == 0 {
+			b = loadedRC()
+		}
 		data, err := json.Marshal(b)
 		if err != nil {
 			t.Fatal(err)

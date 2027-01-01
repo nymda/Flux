@@ -74,7 +74,15 @@ func (r rect) intersects(b rect) bool {
 }
 
 func (p part) halfSize() (float64, float64) {
+	if pkg := hcParts[p.Kind]; pkg != nil {
+		return 3.08, float64(len(pkg.Pins)/2) + .18
+	}
+	if p.Kind == sevenSegment {
+		return 3.05, 7
+	}
 	switch p.Kind {
+	case "mcu":
+		return 4, 4
 	case "ground", "power":
 		return .85, .72
 	case "chip":

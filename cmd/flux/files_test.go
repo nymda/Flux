@@ -64,6 +64,55 @@ func TestCircuitFiles(t *testing.T) {
 	}
 }
 
+func TestSaveCurrentCircuit(t *testing.T) {
+	dir := t.TempDir()
+	first, second := filepath.Join(dir, "first.FLX"), filepath.Join(dir, "second.flx")
+	a := &app{}
+	a.open(example(7))
+	a.remember(a.clone())
+	a.Title = "First"
+	a.writeCircuit(first)
+	a.restore(false)
+	if a.path != first {
+		t.Fatal("undo lost first save destination")
+	}
+	a.restore(true)
+	a.openPath(first)
+	a.remember(a.clone())
+	a.Title = "Edited"
+	a.running = true
+	a.submit(1)
+	a.saveFile()
+	if b, err := loadFrom(first); err != nil || b.Title != "Edited" || !a.running || a.seconds != dt {
+		t.Fatal("direct save interrupted simulation or lost edits", err)
+	}
+	a.fileDialog(true, func(bool, string, string) (string, error) { return second, nil })
+	a.restore(false)
+	if a.path != second {
+		t.Fatal("undo reverted Save As")
+	}
+	a.enterChip(a.index("X1"))
+	a.Title = "Nested change"
+	a.saveFile()
+	b, err := loadFrom(second)
+	if err != nil || b.Title != "First" || b.Parts[b.index("X1")].Chip.Title != "Nested change" {
+		t.Fatal("nested save", err)
+	}
+	if b, err := loadFrom(first); err != nil || b.Title != "Edited" {
+		t.Fatal("original overwritten", err)
+	}
+	a.leaveChip()
+	a.open(blank())
+	a.restore(false)
+	if a.path != second {
+		t.Fatal("undo New lost document")
+	}
+	a.restore(true)
+	if a.path != "" {
+		t.Fatal("new circuit inherited destination")
+	}
+}
+
 func TestFileValidationAndImport(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "old.json")

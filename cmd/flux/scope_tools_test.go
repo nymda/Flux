@@ -6,6 +6,30 @@ import (
 	"testing"
 )
 
+func TestScopeBarAlignment(t *testing.T) {
+	a := &app{}
+	for width := 1120; width <= 2000; width++ {
+		a.Layout(width, 840)
+		b := a.scopeBar()
+		first, last := a.legendCell(0), a.legendCell(7)
+		if first.h != scopeH || first.y+last.y+scopeH != 2*b.center ||
+			first.x != b.x+2*(scopeTab+scopeGap) || last.x+last.w+scopeGap != b.timeX ||
+			b.timeX+scopeTime+scopeGap != b.collapseX || b.collapseX+scopeH > width-right {
+			t.Fatalf("misaligned toolbar at width %d: %+v", width, b)
+		}
+		for i := 1; i < channelCount; i++ {
+			r, p := a.legendCell(i), a.legendCell(i-1)
+			if i == b.cols {
+				if r.x != first.x || r.y != p.y+p.h+scopeGap {
+					t.Fatal("row spacing", width)
+				}
+			} else if r.x != p.x+p.w+scopeGap || r.y != p.y {
+				t.Fatal("cell spacing", width)
+			}
+		}
+	}
+}
+
 func TestScopeLegendHover(t *testing.T) {
 	a := newApp()
 	a.Channels = channels{"V1", "R1", "C1", "W1", "W2", "W3", "W4", "W5"}

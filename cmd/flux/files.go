@@ -160,6 +160,11 @@ func (b *board) prepareSheets() error {
 		return errors.New("invalid scope time scale")
 	}
 	for _, id := range b.Channels {
+		if base, pin, ok := parsePinTrace(id); ok {
+			if i := b.index(base); i >= 0 && b.Parts[i].validTrace(pin) {
+				continue
+			}
+		}
 		if id != "" && b.index(id) < 0 {
 			return errors.New("unknown scope channel component")
 		}
@@ -182,7 +187,16 @@ func (b *board) prepareSheets() error {
 
 func (a *app) saveTo(path string) error { return a.document().saveTo(path) }
 
-func (a *app) saveFile() { a.fileDialog(true, chooseCircuit) }
+func (a *app) saveFile() {
+	path := a.rootBoard().path
+	if !strings.EqualFold(filepath.Ext(path), ".flx") {
+		a.saveAs()
+		return
+	}
+	a.writeCircuit(path)
+}
+
+func (a *app) saveAs()   { a.fileDialog(true, chooseCircuit) }
 func (a *app) openFile() { a.fileDialog(false, chooseCircuit) }
 
 func (a *app) fileDialog(save bool, choose func(bool, string, string) (string, error)) {
@@ -211,10 +225,16 @@ func (a *app) fileDialog(save bool, choose func(bool, string, string) (string, e
 		a.openPath(path)
 		return
 	}
-	if err = a.saveTo(path); err != nil {
+	a.writeCircuit(path)
+}
+
+func (a *app) writeCircuit(path string) {
+	a.redraw = true
+	if err := a.saveTo(path); err != nil {
 		a.info("Could not save: " + err.Error())
 		return
 	}
+	root := a.rootBoard()
 	root.path = path
 	a.info("Saved " + root.documentName())
 }

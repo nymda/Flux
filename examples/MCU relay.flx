@@ -1,0 +1,462 @@
+{
+  "Version": 1,
+  "Title": "MCU blink",
+  "Parts": [
+    {
+      "Kind": "mcu",
+      "ID": "MCU1",
+      "At": {
+        "X": -5,
+        "Y": -1
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false,
+      "Program": "function init()\n    pinMode(0, OUTPUT)\nend\n\nfunction loop()\n    digitalWrite(0, HIGH)\n    delay(100)\n    digitalWrite(0, LOW)\n    delay(100)\nend\n"
+    },
+    {
+      "Kind": "power",
+      "ID": "P1",
+      "At": {
+        "X": -2,
+        "Y": -8
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 5,
+      "Closed": false
+    },
+    {
+      "Kind": "ground",
+      "ID": "G1",
+      "At": {
+        "X": -8,
+        "Y": 9
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W1",
+      "At": {
+        "X": -15,
+        "Y": 2
+      },
+      "End": {
+        "X": -10,
+        "Y": 2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W2",
+      "At": {
+        "X": -8,
+        "Y": 4
+      },
+      "End": {
+        "X": -8,
+        "Y": 9
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "NMOS",
+      "ID": "M1",
+      "At": {
+        "X": -17,
+        "Y": 2
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 2,
+      "Value": 1.5,
+      "Closed": false,
+      "Mirrored": true
+    },
+    {
+      "Kind": "wire",
+      "ID": "W3",
+      "At": {
+        "X": -17,
+        "Y": 4
+      },
+      "End": {
+        "X": -17,
+        "Y": 8
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W4",
+      "At": {
+        "X": -17,
+        "Y": 8
+      },
+      "End": {
+        "X": -8,
+        "Y": 8
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "relay",
+      "ID": "K1",
+      "At": {
+        "X": -20,
+        "Y": -3
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 2,
+      "Value": 5,
+      "Closed": false,
+      "Mirrored": true
+    },
+    {
+      "Kind": "wire",
+      "ID": "W7",
+      "At": {
+        "X": -17,
+        "Y": -2
+      },
+      "End": {
+        "X": -18,
+        "Y": -2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W8",
+      "At": {
+        "X": -18,
+        "Y": -4
+      },
+      "End": {
+        "X": -17,
+        "Y": -4
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W5",
+      "At": {
+        "X": -17,
+        "Y": -2
+      },
+      "End": {
+        "X": -17,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "lamp",
+      "ID": "LP1",
+      "At": {
+        "X": -25,
+        "Y": -6
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 230,
+      "Closed": false,
+      "Unit": "V",
+      "Watts": 100,
+      "PowerUnit": "W"
+    },
+    {
+      "Kind": "wire",
+      "ID": "W6",
+      "At": {
+        "X": -23,
+        "Y": -6
+      },
+      "End": {
+        "X": -23,
+        "Y": -4
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W10",
+      "At": {
+        "X": -23,
+        "Y": -4
+      },
+      "End": {
+        "X": -22,
+        "Y": -4
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W11",
+      "At": {
+        "X": -23,
+        "Y": 0
+      },
+      "End": {
+        "X": -23,
+        "Y": -2
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W12",
+      "At": {
+        "X": -23,
+        "Y": -2
+      },
+      "End": {
+        "X": -22,
+        "Y": -2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "lamp",
+      "ID": "LP2",
+      "At": {
+        "X": -25,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 230,
+      "Closed": false,
+      "Unit": "V",
+      "Watts": 100,
+      "PowerUnit": "W"
+    },
+    {
+      "Kind": "sine",
+      "ID": "V1",
+      "At": {
+        "X": -31,
+        "Y": -3
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 230,
+      "Closed": false,
+      "Unit": "V",
+      "Frequency": 50
+    },
+    {
+      "Kind": "wire",
+      "ID": "W13",
+      "At": {
+        "X": -29,
+        "Y": 0
+      },
+      "End": {
+        "X": -29,
+        "Y": -6
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W14",
+      "At": {
+        "X": -29,
+        "Y": -6
+      },
+      "End": {
+        "X": -27,
+        "Y": -6
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W16",
+      "At": {
+        "X": -29,
+        "Y": 0
+      },
+      "End": {
+        "X": -27,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W15",
+      "At": {
+        "X": -20,
+        "Y": -1
+      },
+      "End": {
+        "X": -20,
+        "Y": 2
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W17",
+      "At": {
+        "X": -20,
+        "Y": 2
+      },
+      "End": {
+        "X": -34,
+        "Y": 2
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W18",
+      "At": {
+        "X": -34,
+        "Y": 2
+      },
+      "End": {
+        "X": -34,
+        "Y": -3
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W19",
+      "At": {
+        "X": -34,
+        "Y": -3
+      },
+      "End": {
+        "X": -33,
+        "Y": -3
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W20",
+      "At": {
+        "X": -2,
+        "Y": -8
+      },
+      "End": {
+        "X": -2,
+        "Y": -6
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W21",
+      "At": {
+        "X": -2,
+        "Y": -7
+      },
+      "End": {
+        "X": -17,
+        "Y": -7
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W9",
+      "At": {
+        "X": -17,
+        "Y": -7
+      },
+      "End": {
+        "X": -17,
+        "Y": -4
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    }
+  ],
+  "Channels": [
+    "MCU1/P0",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ]
+}

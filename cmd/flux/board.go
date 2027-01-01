@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"flux/internal/firmware"
 	"flux/sim"
 )
 
@@ -28,6 +29,7 @@ type spec struct {
 }
 
 var library = map[string]spec{
+	"mcu":           {"Microcontroller", "MCU", "", "", 0},
 	kindResistor:    {"Resistor", "R", "Resistance", "Ohm", 1000},
 	"pot":           {"Variable resistor", "RV", "Total resistance", "Ohm", 10000},
 	kindCapacitor:   {"Capacitor", "C", "Capacitance", "F", 2.2e-6},
@@ -59,6 +61,7 @@ var library = map[string]spec{
 	"switch":        {"Switch", "S", "", "", 0},
 	"button":        {"Push button", "B", "", "", 0},
 	"LED":           {"LED", "D", "Forward voltage", "V", 2},
+	sevenSegment:    {"7-segment LED", "DS", "Forward voltage", "V", 2},
 	"rectifier":     {"Rectifier diode", "D", "Forward voltage", "V", 0.7},
 	"zener":         {"Zener diode", "D", "Breakdown voltage", "V", 5.1},
 	"schottky":      {"Schottky diode", "D", "Forward voltage", "V", 0.3},
@@ -112,6 +115,8 @@ type part struct {
 	Frequency      float64 `json:",omitempty"`
 	FrequencyUnit  string  `json:",omitempty"`
 	Text           string  `json:",omitempty"`
+	Program        string  `json:",omitempty"`
+	Draft          *string `json:",omitempty"`
 	Chip           *board  `json:",omitempty"`
 	Side           string  `json:",omitempty"`
 	Number         int     `json:",omitempty"`
@@ -158,6 +163,8 @@ func (a *app) previewPart(at point) part {
 		return p
 	}
 	switch p.Kind {
+	case "mcu":
+		p.Program = firmware.Starter
 	case "label":
 		p.Text = "Label"
 	case "chip":
@@ -196,7 +203,13 @@ func (p part) ledColor() string {
 	return p.LEDColor
 }
 func (p part) displayColor() string {
-	if p.Kind == "LED" {
+	if p.Kind == "mcu" {
+		if _, ok := parseColor(p.WireColor); ok {
+			return p.WireColor
+		}
+		return "#8BA9FF"
+	}
+	if p.Kind == "LED" || p.Kind == sevenSegment {
 		return p.ledColor()
 	}
 	if p.Kind != "wire" {
@@ -214,6 +227,23 @@ func (p part) hasOutput() bool {
 
 func (p part) pins() []point {
 	pin := func(x, y int) point { return p.At.add(p.orientation().apply(point{x, y})) }
+	if pkg := hcParts[p.Kind]; pkg != nil {
+		n := len(pkg.Pins)
+		pins := make([]point, n)
+		for i := range n / 2 {
+			y := 2*i + 1 - n/2
+			pins[i], pins[n-1-i] = pin(-4, y), pin(4, y)
+		}
+		return pins
+	}
+	if p.Kind == sevenSegment {
+		pins := make([]point, 8)
+		for i := range 7 {
+			pins[i] = pin(-4, 2*i-6)
+		}
+		pins[7] = pin(4, 0)
+		return pins
+	}
 	if p.hasOutput() {
 		out := pin(2, 0)
 		if sim.GateKind(p.Kind).Inputs() == 1 {
@@ -226,6 +256,10 @@ func (p part) pins() []point {
 		return []point{out, plus, minus}
 	}
 	switch p.Kind {
+	case "mcu":
+		return []point{pin(3, -5), pin(-5, 3), pin(-5, 1), pin(-5, -1), pin(-5, -3),
+			pin(-3, -5), pin(-1, -5), pin(1, -5), pin(5, -3), pin(5, -1), pin(5, 1), pin(5, 3),
+			pin(3, 5), pin(1, 5), pin(-1, 5), pin(-3, 5)}
 	case "wire":
 		return []point{p.At, p.End}
 	case "ground", "power":
@@ -284,6 +318,10 @@ func (b board) clone() board {
 	return b
 }
 func (p part) clone() part {
+	if p.Draft != nil {
+		v := *p.Draft
+		p.Draft = &v
+	}
 	if p.Chip != nil {
 		child := p.Chip.clone()
 		p.Chip = &child
@@ -331,6 +369,20 @@ func (p part) modelIn(prefix string) sim.Component {
 		return nil
 	}
 	points := p.pins()
+	if p.Kind == "mcu" || p.isPackage() {
+		nodes := make([]string, len(points))
+		for i, q := range points {
+			nodes[i] = prefix + q.node()
+		}
+		switch p.Kind {
+		case "mcu":
+			return sim.NewMCU(prefix+p.ID, nodes, &firmware.CPU{Source: p.Program})
+		case sevenSegment:
+			return sim.NewSevenSegment(prefix+p.ID, nodes, p.Value)
+		default:
+			return sim.NewHC(prefix+p.ID, p.Kind, nodes...)
+		}
+	}
 	var pins [5]string
 	for i, q := range points {
 		pins[i] = prefix + q.node()
@@ -442,11 +494,12 @@ func (p part) modelIn(prefix string) sim.Component {
 
 type simulation struct {
 	*sim.Circuit
-	models  map[string]sim.Component
-	autoRef string
-	meters  map[string][]terminal
-	flow    *wireFlow
-	outputs map[string]*blockSignals
+	baseParts int
+	models    map[string]sim.Component
+	autoRef   string
+	meters    map[string][]terminal
+	flow      *wireFlow
+	outputs   map[string]*blockSignals
 }
 
 func (s simulation) ledAlpha(id string) uint8 {
@@ -459,6 +512,18 @@ func (s simulation) ledAlpha(id string) uint8 {
 }
 
 func (s simulation) volts(id string) float64 {
+	if base, pin, ok := parsePinTrace(id); ok && s.Circuit != nil {
+		switch m := s.models[base].(type) {
+		case *sim.MCU:
+			if pin < sim.GPIOCount {
+				return m.Inputs.Volts[pin]
+			}
+		case *sim.HC:
+			return s.relativePin(base, pin-1, len(m.Nodes)/2-1)
+		case *sim.SevenSegment:
+			return s.relativePin(base, pin-1, 7)
+		}
+	}
 	if block := s.outputs[id]; block != nil {
 		id = block.output
 	}
@@ -468,6 +533,8 @@ func (s simulation) volts(id string) float64 {
 	nodes := s.models[id].Definition().Nodes
 	v, _ := s.PinVoltage(id, 0)
 	switch s.models[id].(type) {
+	case *sim.HC:
+		return s.relativePin(id, len(nodes)-1, len(nodes)/2-1)
 	case *sim.Potentiometer:
 		wiper, _ := s.PinVoltage(id, 1)
 		return wiper

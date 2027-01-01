@@ -38,6 +38,7 @@ type Circuit struct {
 	amps    []*device
 	digital []*device
 	paths   []*device
+	mcus    []*MCU
 	ids     map[string]int
 	matrix  [][]float64
 	wide    [][]wide
@@ -140,8 +141,10 @@ func NewWithMethod(dt float64, method Method, parts ...Component) (*Circuit, err
 		case *Wire:
 			// Wire connectivity is already resolved. No equations or history.
 			continue
+		case *MCU:
+			c.mcus = append(c.mcus, p.(*MCU))
 		case *VoltageSource, *SineSource, *PulseSource, *Resistor, *Potentiometer, *Capacitor, *Inductor, *Switch, *Button, *IdealOpAmp,
-			*Photoresistor, *Thermistor, *Relay, *Lamp:
+			*Photoresistor, *Thermistor, *Relay, *Lamp, *HC:
 			// The Jacobian is independent of the trial solution for these.
 		default:
 			// Unknown extensions conservatively get full Newton iteration.
@@ -440,6 +443,17 @@ func (c *Circuit) accept() error {
 		d.currents, d.trial = d.trial, d.currents
 	}
 	s.older, s.old, s.x = s.old, s.x, s.older
+	for _, m := range c.mcus {
+		m.finish()
+	}
 	c.steps++
 	return nil
+}
+
+// Close releases suspended firmware when a circuit is discarded. Call
+// between steps, under the same ownership rules as Reset.
+func (c *Circuit) Close() {
+	for _, m := range c.mcus {
+		m.Reset()
+	}
 }

@@ -76,6 +76,35 @@ The eight-pin timer expands into 63 MOSFETs and five resistors. Two complementar
 
 `Test555Logic` checks the trigger and threshold on both sides of the trip points, latch retention, reset priority, trigger priority and discharge at 3.3, 5 and 12 V. `Test555Control` checks external CTRL drive at 2.5 V, with trip points near 1.25 and 2.5 V. `Test555Package` checks floating placement, DIP numbering, loaded output current, power and nested editing. `Test555Astable` compares the shipped circuit to the test fixture and verifies repeated cycles after a save/load round trip. `Test555Monostable` checks pulse width and subsequent discharge.
 
+## Follow-up - Editable CMOS blocks
+
+All six Blocks templates expand to MOSFETs, wires and, for storage, weak startup bias resistors. Tests cover placement with open pins, file round trips and operation with VSS = -1.65 V and VDD = +1.65 V. The simulations use generic MOSFETs with 0.7 V thresholds.
+
+- `TestSchmittSweep`: a non-inverting complementary feedback circuit switched at 3.325 V rising and 1.675 V falling on 5 V, and 2.1945 V rising and 1.1055 V falling on 3.3 V. Each sweep used 200 increments per direction and a 10 kOhm load.
+- `TestLogicStorage` and `TestSRBothAsserted`: verified set, reset, hold, the invalid simultaneous SR input, D capture and JK truth table. A sampled feedback input breaks each regenerative loop. On SR reset, Q falls in the current step and /Q rises in the next.
+- `TestClockDivider`: with /Q wired to D or both JK inputs high, Q toggled on each of 60 rising edges and held on falling edges.
+- `TestCMOSSwitches`: checked the tri-state output and both directions through the transmission gate against a 10 kOhm pull resistor. The transmission gate uses opposed pairs to block the discrete MOSFET body diodes when disabled. Tested enabled errors were below 50 mV and disabled pull-voltage errors below 10 uV.
+
+The one-step feedback delay is 10 us at the desktop timestep. These checks cover logic operation, not physical metastability, nanosecond timing or manufacturer-specific setup and hold guarantees.
+
+## Follow-up - Lua MCU
+
+- `TestMCUDrivePower`: checked a 3.3 V span above a 1.2 V local ground. A 300 Ohm load on a HIGH output measured 3.00 V above local ground and about 10 mA from VIN. Verified brownout hysteresis, reboot, simulation reset and the one-step output delay.
+- `TestMCUDemo` and `TestMCUInputsPWM`: verified the LED and P0 scope trace over a full 10 ms blink period, internal pulls, open-drain release and sinking, analogue readings, digital hysteresis and 100 high samples in 200 steps at half-duty PWM.
+- `TestMCUCommunication`: a 5 V controller drives a 3.3 V controller while two others run an infinite loop and a failing script. Verified independent program replacement during a worker batch and reset with a result outstanding.
+- `TestMCUNestedScopeAndOverload` and `TestMCUWindowsAndFiles`: checked shorted GPIO current, nested traces, two editor windows, syntax errors, drafts, copying, rotation and file round trips.
+
+The GPIO driver is a switched resistance to the local supply rail. The MCU omits protection diodes, permanent damage, ADC quantization and instruction-dependent supply current. PWM edges and delays have the resolution of the electrical timestep. Firmware runs only after a successful electrical solve.
+
+## Follow-up - 74HC packages and common-cathode display
+
+- `TestHCCatalog` exercises every package both floating and powered, then resets it. `TestHCGates` checks every input combination on each gate and tests hysteresis.
+- `TestHCDataPaths`, `TestHCDecoders`, `TestHCRegisters` and `TestHCClockEdges` check physical pin assignments, logic vectors, active-low controls, latching, shifting and counting. The [74HC4511](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4511.pdf) follows the open 6 and 9 patterns in table 3. BCD codes 10-15 blank the display.
+- `TestHCLoadedRails` checks a 3.3 V supply above a 1.2 V ground, a loaded push-pull output, high impedance, open-drain behaviour, analogue switching and power loss. `TestHCAnalogMux` routes a 1.07 V signal from the common terminal through each selectable path into 1 kOhm, yielding 1 V on the selected load.
+- `TestSevenSegmentJunctions` checks 10 mA per segment at the rated voltage, 70 mA returning through K and zero current with K floating. `TestHCDisplayDemo` runs the Lua counter through all ten digits and back to zero, checks each segment and the sum of currents, then saves and reloads the colour, orientation and scope assignments.
+
+Package logic advances at the accepted electrical timestep. Delays, startup values, driver impedances, leakage and thresholds are generic approximations. The model omits setup and hold violations, switching transients, analogue signal clamping and current-dependent damage. The desktop displays the last completed brightness sample, so rapid multiplexing can appear to flicker or skip digits.
+
 ## Limits
 
 The transformer is a generic low-voltage core with a piecewise linear saturation curve. It omits hysteresis, eddy-current loss, winding capacitance and thermal failure. Changing both turn counts at a fixed ratio changes the saturation margin. The spark model approximates a sustained arc with a fixed current threshold. Gas composition, electrode geometry, ionization and sub-step discharge peaks are unresolved. The desktop shows the latest completed sample, so a discharge shorter than a batch can be missed visually. The scope records each simulation step.

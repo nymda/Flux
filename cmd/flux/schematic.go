@@ -15,6 +15,15 @@ func symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) 
 }
 
 func (paint leadPainter) symbol(dst *screen, p part, x, y int, u float64, c, lead ink, alpha uint8) {
+	if hcParts[p.Kind] != nil {
+		frame(dst, rect{x - 7, y - 11, 14, 22}, 3, bar, c)
+		circle(dst, x, y-11, 3, bar)
+		for i := -8; i <= 8; i += 4 {
+			line(dst, c, 1.5, x-11, y+i, x-7, y+i)
+			line(dst, c, 1.5, x+7, y+i, x+11, y+i)
+		}
+		return
+	}
 	w := float32(2.3)
 	if u < 13 {
 		w = 1.55
@@ -55,6 +64,10 @@ func (paint leadPainter) symbol(dst *screen, p part, x, y int, u float64, c, lea
 		}
 	}
 	switch p.Kind {
+	case sevenSegment:
+		for _, s := range digitBars {
+			l(s[0]*.29, s[1]*.29, s[2]*.29, s[3]*.29)
+		}
 	case "label", "probe", "ammeter", "nodeMeter", "voltmeter", "nodeVoltmeter", "nodeProbe", "port":
 		s := "T"
 		switch p.Kind {
@@ -74,6 +87,15 @@ func (paint leadPainter) symbol(dst *screen, p part, x, y int, u float64, c, lea
 		}
 		frame(dst, rect{x - 12, y - 8, 24, 16}, 4, panel, c)
 		mid(dst, s, x, y, 11, c)
+	case "mcu":
+		for _, v := range []float64{-.9, -.3, .3, .9} {
+			for _, s := range []float64{-1, 1} {
+				l(s*1.35, v, s*1.92, v)
+				l(v, s*1.35, v, s*1.92)
+			}
+		}
+		l(-1.35, -1.35, 1.35, -1.35, 1.35, 1.35, -1.35, 1.35, -1.35, -1.35)
+		mid(dst, "uC", x, y, 11, c)
 	case "chip":
 		for _, v := range []float64{-.6, .6} {
 			l(-1.9, v, -1.25, v)
@@ -244,7 +266,33 @@ func (paint leadPainter) symbol(dst *screen, p part, x, y int, u float64, c, lea
 		} else if p.Kind == "ideal" {
 			l(-.15, 0, -.4, -.22, -.61, -.18, -.67, 0, -.61, .18, -.4, .22, .1, -.22, .31, -.18, .37, 0, .31, .18, .1, .22, -.15, 0)
 		}
-	case "BUF", "NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR":
+	case "DFF", "SR", "JK":
+		l(-1.25, -1.45, 1.25, -1.45, 1.25, 1.45, -1.25, 1.45, -1.25, -1.45)
+		for _, s := range []float64{-1, 1} {
+			l(-2, s*.85, -1.25, s*.85)
+			l(1.25, s*.85, 2, s*.85)
+		}
+		if p.Kind != "SR" {
+			l(-1.25, -.35, -.8, 0, -1.25, .35)
+		}
+		if p.Kind == "DFF" {
+			mid(dst, "D", x+2, y, 10, c)
+		} else {
+			mid(dst, p.Kind, x+1, y, 9, c)
+		}
+	case "TRI", "TG":
+		pin(-2, -1, -1.55, -1)
+		l(-1.55, -1, -1.55, 0, -1.1, 0)
+		pin(-2, 1, -1.45, 1)
+		l(-1.45, 1, -1.45, 1.45, -.58, 1.45, -.58, .95)
+		l(-1.1, -1.28, 1.1, 0, -1.1, 1.28, -1.1, -1.28)
+		if p.Kind == "TG" {
+			l(1.1, -1.28, -1.1, 0, 1.1, 1.28, 1.1, -1.28)
+		}
+		pin(2, 0, 1.1, 0)
+		pin(0, -2, 0, -.64)
+		pin(0, 2, 0, .64)
+	case "BUF", "NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR", "Schmitt":
 		// Conventional gate outlines. All coordinates rotate with the pins.
 		tip := 1.05
 		reach := 2.0
@@ -255,7 +303,7 @@ func (paint leadPainter) symbol(dst *screen, p part, x, y int, u float64, c, lea
 			// Intersect the supply leads with the outline at local x=0.
 			edge := 1.04
 			switch p.Kind {
-			case "BUF", "NOT":
+			case "BUF", "NOT", "Schmitt":
 				edge = .60
 			case "AND", "NAND":
 				edge = 1.24
@@ -274,9 +322,13 @@ func (paint leadPainter) symbol(dst *screen, p part, x, y int, u float64, c, lea
 			}
 		}
 		switch p.Kind {
-		case "BUF", "NOT":
+		case "BUF", "NOT", "Schmitt":
 			pin(-reach, 0, -1.1, 0)
 			l(-1.1, -1.23, tip, 0, -1.1, 1.23, -1.1, -1.23)
+			if p.Kind == "Schmitt" {
+				l(-.8, .34, -.16, .34, -.16, -.34, .12, -.34)
+				l(-.52, .34, -.52, -.34, -.16, -.34)
+			}
 		case "AND", "NAND":
 			pin(-reach, -1, -1.18, -1)
 			pin(-reach, 1, -1.18, 1)
@@ -436,7 +488,7 @@ func (a *app) drawBoard(dst *screen) {
 		if p.Kind == "button" {
 			p.Closed = a.held == p.ID
 		}
-		if p.badge() {
+		if p.badge() || p.isPackage() {
 			a.drawObject(dst, p, a.picked(i), false, a.readings[i])
 		} else {
 			a.component(dst, p, a.picked(i), false, a.readings[i].alpha)
@@ -461,7 +513,11 @@ func (a *app) drawBoard(dst *screen) {
 		}
 	}
 	if ch := a.legendAt(a.mx, a.my); ch >= 0 {
-		if i := a.index(a.Channels[ch]); i >= 0 {
+		id := a.Channels[ch]
+		if base, _, ok := parsePinTrace(id); ok {
+			id = base
+		}
+		if i := a.index(id); i >= 0 {
 			a.highlightTrace(dst, a.Parts[i], traceColors[ch])
 		}
 	}
@@ -529,7 +585,7 @@ func (a *app) drawWire(dst *screen, p part, c ink) {
 
 func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) {
 	gate := p.gateKind()
-	if p.badge() || (p.Kind == "chip" && gate == "") {
+	if p.badge() || p.isPackage() || p.Kind == "mcu" || (p.Kind == "chip" && gate == "") {
 		a.drawObject(dst, p, selected, ghost, reading{})
 		return
 	}
@@ -745,6 +801,15 @@ func (a *app) component(dst *screen, p part, selected, ghost bool, alpha uint8) 
 	}
 	fontSize := max(12, min(16, size(.62)))
 	if a.zoom > .33 {
+		// Keep legends between rows of resistors stacked on DIP pitch.
+		if p.Kind == kindResistor && !vertical {
+			for _, dy := range [...]int{-2, 2} {
+				if a.nodes[p.At.add(point{-2, dy})] > 0 && a.nodes[p.At.add(point{2, dy})] > 0 {
+					fitText(dst, p.ID+" "+value, x, y-size(1), .49*u, 3.8*u, soft)
+					return
+				}
+			}
+		}
 		label(dst, p.ID, tx, ty, fontSize, clr, bold, align)
 		label(dst, value, tx, ty+fontSize+4, fontSize-1, soft, regular, align)
 	}

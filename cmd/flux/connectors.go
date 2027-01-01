@@ -73,6 +73,14 @@ func (a *app) connectLeads() {
 			// Prefer a wire that continues straight out of the symbol.
 			// Ties follow schematic order, independent of current direction.
 			out := q.sub(p.bodyCenter())
+			if p.isPackage() {
+				// Even the end pins of a long DIP exit along the short axis.
+				if p.Turn%2 == 0 {
+					out.Y = 0
+				} else {
+					out.X = 0
+				}
+			}
 			chosen := options[0]
 			for _, opt := range options {
 				other := opt.span.from

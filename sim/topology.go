@@ -35,10 +35,21 @@ func (c *Circuit) references(parts []Component, root func(string) string, parent
 			*Thermistor, *Photoresistor, *Lamp, *Relay, *Thyristor, *TRIAC, *DIAC, *SparkGap:
 			zeroDrop = true
 		}
-		for i, name := range names[1:] {
+		others := names[1:]
+		if _, ok := p.(*SevenSegment); ok {
+			// Each LED is a branch from the common cathode to its anode.
+			// A floating anode has zero branch current and zero drop.
+			a, others, zeroDrop = root(names[7]), names[:7], true
+			add(a)
+		}
+		for i, name := range others {
 			b := root(name)
 			add(b)
-			switch p.(type) {
+			switch model := p.(type) {
+			case *HC:
+				if model.pkg.Pins[i+1] == "NC" {
+					continue
+				}
 			case *Transformer, *Relay:
 				// No electrical connection between the windings or from
 				// coil to contacts. An unloaded secondary can develop EMF,

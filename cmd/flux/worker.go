@@ -3,6 +3,7 @@ package main
 import (
 	"flux/sim"
 	"strconv"
+	"time"
 )
 
 const stepsPerTick = 10
@@ -23,12 +24,20 @@ type batch struct {
 }
 
 type result struct {
+	timing   solverTiming
 	hit      *scopeTrigger
 	owner    *sim.Circuit
 	channels channels
 	data     [maxBatch]sample
 	count    int
 	err      error
+}
+
+// Wall time spent in successful Step calls, excluding sampling, rendering
+// and the wait for the UI to collect the result.
+type solverTiming struct {
+	last, total time.Duration
+	steps       int
 }
 
 func (b batch) solve() result {
@@ -41,10 +50,14 @@ func (b batch) solve() result {
 	if valid {
 		prev = b.net.volts(b.channels[t.ch])
 	}
+	var clock stepClock
 	for i := 0; i < b.steps; i++ {
+		start := clock.now()
 		if r.err = b.net.Step(); r.err != nil {
 			break
 		}
+		r.timing.last = clock.since(start)
+		r.timing.total += r.timing.last
 		for ch, id := range b.channels {
 			if id != "" {
 				r.data[i][ch] = b.net.volts(id)
@@ -60,6 +73,7 @@ func (b batch) solve() result {
 			prev, valid = v, true
 		}
 	}
+	r.timing.steps = r.count
 	return r
 }
 
@@ -86,6 +100,7 @@ func (w *worker) close() {
 }
 
 type reading struct {
+	segments           [7]uint8
 	moving             bool
 	volts, amps, power float64
 	positive, negative float64
@@ -144,6 +159,20 @@ func (a *app) measure() {
 			r.negative, _ = s.PinVoltage(id, 4)
 		}
 		switch m := s.models[id].(type) {
+		case *sim.SevenSegment:
+			data := a.measurePackage(p.ID, id, 8, 7)
+			for j := range r.segments {
+				r.segments[j] = uint8(255*m.Brightness(data.amps[j]) + .5)
+			}
+			if before.segments != r.segments {
+				a.indicatorsChanged = true
+			}
+			r.amps = -data.amps[7]
+		case *sim.HC:
+			data := a.measurePackage(p.ID, id, len(m.Nodes), len(m.Nodes)/2-1)
+			r.amps = data.amps[len(m.Nodes)-1]
+		case *sim.MCU:
+			a.measureMCU(p.ID, m)
 		case *sim.LED:
 			r.alpha = s.ledAlpha(id)
 		case *sim.Lamp:
@@ -183,7 +212,13 @@ func (a *app) scopeIDs() channels {
 func (a *app) accept(r result) {
 	// An edit or reset may have replaced the entire circuit in flight.
 	if r.owner != a.sim.Circuit {
+		if r.owner != nil {
+			r.owner.Close()
+		}
 		return
+	}
+	if r.timing.steps > 0 {
+		a.timingStats = r.timing
 	}
 	if r.channels == a.scopeIDs() {
 		if r.hit != nil && r.hit == a.armed {
@@ -236,6 +271,8 @@ func (a *app) applyInputs(b board, prefix string) {
 	for _, p := range b.Parts {
 		id := prefix + p.ID
 		switch p.Kind {
+		case "mcu":
+			a.applyMCU(id, p.Program)
 		case "chip":
 			a.applyInputs(*p.Chip, id+"/")
 		case "switch":

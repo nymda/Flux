@@ -13,8 +13,11 @@ func (p part) gateKind() string {
 
 func (n pinCounts) fitsGate(kind string) bool {
 	inputs := sim.GateKind(kind).Inputs()
-	if kind == "opamp" || kind == "comparator" {
+	if kind == "opamp" || kind == "comparator" || kind == "TRI" || kind == "TG" {
 		inputs = 2
+	}
+	if kind == "Schmitt" {
+		inputs = 1
 	}
 	return inputs > 0 && n == (pinCounts{inputs, 1, 1, 1})
 }
@@ -49,6 +52,25 @@ func (p part) recognizeOldGate() {
 // CMOS tools create ordinary editable subcircuits. Coordinates here describe
 // the same wires, pins and devices that a user could place in the editor.
 type gateLayout struct{ board }
+
+// The package side and position determine the external pin. Inside the
+// sheet each port faces the circuit it connects to.
+func (g *gateLayout) terminal(name, side string, number, x, y, turn int) {
+	p := part{Kind: "port", Text: name, Side: side, Number: number, Turn: turn}
+	p.At = point{x, y}.sub(p.orientation().apply(point{0, 2}))
+	g.add(p)
+}
+
+func (g *gateLayout) logicGate(kind string, x, y int, delayed bool) {
+	b := cmosGate(kind)
+	for i, p := range b.Parts {
+		if p.Kind == "NMOS" || p.Kind == "PMOS" {
+			b.Parts[i].Value = .7
+			b.Parts[i].SampleGate = delayed
+		}
+	}
+	g.add(part{Kind: "chip", At: point{x, y}, Chip: b, Text: "CMOS"})
+}
 
 func (g *gateLayout) port(name string, x, y int) {
 	p := part{Kind: "port", Text: name, Number: 1}
@@ -156,6 +178,20 @@ func (g *gateLayout) parity(stage string) {
 }
 
 func cmosGate(kind string) *board {
+	switch kind {
+	case "TRI":
+		return triState()
+	case "TG":
+		return transmissionGate()
+	case "Schmitt":
+		return schmitt()
+	case "SR":
+		return srLatch()
+	case "DFF":
+		return dFlipFlop()
+	case "JK":
+		return jkFlipFlop()
+	}
 	g := gateLayout{board: board{Title: kind, Gate: kind}}
 	if kind == "XOR" || kind == "XNOR" {
 		stage := "NAND"

@@ -15,12 +15,14 @@ import (
 )
 
 const (
-	left     = 212
-	right    = 246
-	header   = 66
-	status   = 30
-	samples  = 5000
-	maxParts = 5000
+	tickRate   = 60
+	tickBudget = time.Second / tickRate
+	left       = 212
+	right      = 246
+	header     = 66
+	status     = 30
+	samples    = 5000
+	maxParts   = 5000
 )
 
 type rect struct{ x, y, w, h int }
@@ -33,6 +35,8 @@ type target struct {
 	click func()
 }
 type app struct {
+	packageData map[string]packageReading
+	mcuUI
 	board
 	selection
 	parents             []parentSheet
@@ -47,7 +51,7 @@ type app struct {
 	fault               error
 	history             []sample
 	pos, filled         int
-	undo, redo          []board
+	undo, redo          []historyEntry
 	selected            int
 	tool                string
 	gateTemplate        *board
@@ -63,6 +67,9 @@ type app struct {
 	busy, inputsChanged                           bool
 	pending, manual                               int
 	seconds                                       float64
+	timingStats                                   solverTiming
+	partCount                                     int
+	partCountText                                 string
 	readings                                      []reading
 	nodes                                         map[point]int
 	leads                                         map[string][]connector
@@ -117,9 +124,23 @@ func newApp() *app {
 	return a
 }
 func (a *app) rebuild() {
+	if !a.busy && a.sim.Circuit != nil {
+		a.sim.Close()
+	}
+	a.syncEditors()
+	a.mcuData = nil
+	a.packageData = nil
+	a.restartCPU = nil
 	a.clearTrigger()
 	a.nodes = nil
 	a.sim, a.fault = a.document().build()
+	if n := a.sim.baseParts; n != a.partCount || a.partCountText == "" {
+		a.partCount = n
+		a.partCountText = fmt.Sprintf("%d parts", n)
+		if n == 1 {
+			a.partCountText = "1 part"
+		}
+	}
 	a.lastClickID = ""
 	a.pos, a.filled, a.flatSamples = 0, 0, 0
 	a.ensureHistory()
@@ -128,6 +149,7 @@ func (a *app) rebuild() {
 	a.redraw = true
 	a.inputsChanged = false
 	a.seconds = 0
+	a.timingStats = solverTiming{}
 	a.readings = make([]reading, len(a.Parts))
 	a.connectLeads()
 	if a.fault != nil {
@@ -162,8 +184,16 @@ func (a *app) choose(tool string) {
 		a.turn = 1
 	}
 }
+
+// An edit belongs to the current file, even after Save As. Only undoing
+// an Open or New operation should restore a different save destination.
+type historyEntry struct {
+	board
+	switchDocument bool
+}
+
 func (a *app) remember(b board) {
-	a.undo = append(a.undo, b)
+	a.undo = append(a.undo, historyEntry{board: b})
 	if len(a.undo) > 80 {
 		a.undo = a.undo[1:]
 	}
@@ -177,9 +207,16 @@ func (a *app) restore(redo bool) {
 	if len(*src) == 0 {
 		return
 	}
-	*dst = append(*dst, a.board)
 	last := len(*src) - 1
-	a.board = (*src)[last]
+	entry := (*src)[last]
+	*dst = append(*dst, historyEntry{a.board, entry.switchDocument})
+	if !entry.switchDocument {
+		entry.path = a.path
+	}
+	a.board = entry.board
+	if entry.switchDocument {
+		a.mcuUI = mcuUI{}
+	}
 	*src = (*src)[:last]
 	a.choose("select")
 	a.selectOne(-1)
@@ -190,7 +227,9 @@ func (a *app) open(b board) {
 		a.leaveChip()
 	}
 	a.remember(a.board)
+	a.undo[len(a.undo)-1].switchDocument = true
 	a.board = b
+	a.mcuUI = mcuUI{}
 	a.scopeTools = scopeTools{level: 2.5}
 	a.layoutScope()
 	a.choose("select")
@@ -218,7 +257,7 @@ func (a *app) remove() {
 			continue
 		}
 		for ch, id := range a.Channels {
-			if id == p.ID {
+			if id == p.ID || strings.HasPrefix(id, p.ID+"/P") {
 				a.Channels[ch] = ""
 			}
 		}
@@ -268,6 +307,11 @@ func (a *app) release() {
 func (a *app) channel(ch int) {
 	p := a.Parts[a.selected]
 	id := p.ID
+	if p.Kind == "mcu" {
+		id = pinTrace(p.ID, a.pinIndex)
+	} else if p.isPackage() {
+		id = pinTrace(p.ID, a.pinIndex+1)
+	}
 	if a.Channels[ch] == id {
 		id = ""
 	} else if p.isProbe() {
@@ -379,12 +423,14 @@ func (a *app) canvasClick(shift bool) {
 		a.choose("select")
 		a.rebuild()
 	default:
-		if i >= 0 && !shift && (a.Parts[i].Kind == "chip" || a.Parts[i].Kind == "label" || a.Parts[i].Kind == "port") {
+		if i >= 0 && !shift && (a.Parts[i].Kind == "chip" || a.Parts[i].Kind == "mcu" || a.Parts[i].Kind == "label" || a.Parts[i].Kind == "port") {
 			id := a.Parts[i].ID
 			d := point{a.mx, a.my}.sub(a.lastClickPoint)
 			if a.lastClickID == id && a.tick-a.lastClickTick <= 24 && max(abs(d.X), abs(d.Y)) <= 6 {
 				a.lastClickID = ""
-				if a.Parts[i].Kind == "chip" {
+				if a.Parts[i].Kind == "mcu" {
+					a.openEditor(i)
+				} else if a.Parts[i].Kind == "chip" {
 					a.enterChip(i)
 				} else {
 					a.selectOne(i)
@@ -410,7 +456,7 @@ func (a *app) setPartColor(color string) {
 			a.remember(a.clone())
 			changed, a.redraw = true, true
 		}
-		if p.Kind == "wire" {
+		if p.Kind == "wire" || p.Kind == "mcu" {
 			p.WireColor = color
 		} else {
 			p.LEDColor = color
@@ -524,7 +570,9 @@ func (a *app) keyboard() {
 	if ctrl && !a.dragging && !a.boxing && (pressed(ebiten.KeyS) || pressed(ebiten.KeyO)) {
 		if a.commitEdit() {
 			a.menu = false
-			if pressed(ebiten.KeyS) {
+			if pressed(ebiten.KeyS) && ebiten.IsKeyPressed(ebiten.KeyShift) {
+				a.saveAs()
+			} else if pressed(ebiten.KeyS) {
 				a.saveFile()
 			} else {
 				a.openFile()
@@ -581,6 +629,8 @@ func (a *app) keyboard() {
 		a.selectSet(all, a.selected)
 	case ctrl && pressed(ebiten.KeyC):
 		a.copySelection()
+	case ctrl && pressed(ebiten.KeyX):
+		a.cutSelection()
 	case ctrl && pressed(ebiten.KeyV):
 		a.startPaste()
 	case a.tool == "paste" && pressed(ebiten.KeyEnter) && a.canvas.contains(a.mx, a.my):
@@ -618,6 +668,9 @@ func (a *app) Update() error {
 	oldBuffer := a.buffer
 	a.mx, a.my = ebiten.CursorPosition()
 	moved := oldX != a.mx || oldY != a.my
+	if moved && a.clockBounds().contains(oldX, oldY) != a.clockBounds().contains(a.mx, a.my) {
+		a.redraw = true
+	}
 	if moved && a.legendAt(oldX, oldY) != a.legendAt(a.mx, a.my) {
 		a.redraw = true
 	}
@@ -631,7 +684,15 @@ func (a *app) Update() error {
 	if a.notice > 0 {
 		a.notice--
 	}
-	a.keyboard()
+	hadFocus := a.focusEditor != nil
+	consumed := a.editorInput()
+	if !hadFocus && !consumed {
+		a.keyboard()
+	}
+	if consumed {
+		a.schedule()
+		return nil
+	}
 	if oldBuffer != a.buffer {
 		a.redraw = true
 	}
@@ -779,6 +840,9 @@ func (a *app) hint() string {
 	if a.fault != nil {
 		return a.fault.Error()
 	}
+	if a.focusEditor != nil {
+		return "Lua - Ctrl+Enter applies - Ctrl+S saves drafts - Run and Step control the circuit - Esc returns to board"
+	}
 	if a.edit == "value" || a.edit == "frequency" || a.edit == "secondary" || a.edit == "trigger" {
 		return "Enter to apply - Esc to cancel - SI prefixes: p, n, u, m, k, M"
 	}
@@ -807,13 +871,13 @@ func (a *app) hint() string {
 		return fmt.Sprintf("Click to place %s - R rotates - X/Y mirror - Esc cancels", toolName(a.tool))
 	}
 	if a.group != nil {
-		return fmt.Sprintf("%d selected - Ctrl+C copies - R rotates - X/Y mirror - Del removes", len(a.group))
+		return fmt.Sprintf("%d selected - Ctrl+C copies - Ctrl+X cuts - R rotates - X/Y mirror - Del removes", len(a.group))
 	}
 	if a.selected >= 0 && a.Parts[a.selected].Kind == "wire" {
 		return "Drag a handle to reconnect - R rotates - X/Y mirror"
 	}
 	if a.selected >= 0 && a.Parts[a.selected].Kind == "chip" {
-		return "Double-click to enter - R rotates - X/Y mirror - Ctrl+C copies"
+		return "Double-click to enter - R rotates - X/Y mirror - Ctrl+C copies - Ctrl+X cuts"
 	}
 	if len(a.parents) > 0 && a.selected < 0 {
 		return "Connect the named pins to the circuit - Backspace returns to the parent"
@@ -841,10 +905,19 @@ func runDesktop(a *app, game ebiten.Game) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	a.worker = newWorker()
-	defer a.worker.close()
+	defer func() {
+		a.worker.close()
+		if a.busy {
+			a.accept(<-a.worker.results)
+		}
+		if a.sim.Circuit != nil {
+			a.sim.Close()
+		}
+	}()
 	ebiten.SetScreenClearedEveryFrame(false)
 	ebiten.SetVsyncEnabled(false)
-	ticker := time.NewTicker(time.Second / 60)
+	ebiten.SetTPS(tickRate)
+	ticker := time.NewTicker(tickBudget)
 	defer ticker.Stop()
 	return ebiten.RunGameWithOptions(pacedGame{game, ticker}, &ebiten.RunGameOptions{SingleThread: true})
 }

@@ -8,6 +8,10 @@ type blockSignals struct {
 }
 
 func (p part) analogBlock() bool {
+	if p.Chip != nil && blockNames[p.Chip.Gate] != "" {
+		n := p.Chip.pinCounts()
+		return n.top == 1 && n.bottom == 1 && n.right > 0
+	}
 	if p.is555() {
 		return true
 	}

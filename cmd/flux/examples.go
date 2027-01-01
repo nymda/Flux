@@ -57,8 +57,8 @@ func (a *app) exampleRows() int { return max(1, min(len(a.examples), (a.h-90)/34
 
 func (a *app) dropdown(dst *screen) {
 	a.targets = a.targets[:0]
-	frame(dst, rect{150, 57, 232, 204}, 10, bar, border)
-	for i, name := range []string{"Examples", "New circuit", "Open circuit...", "Save circuit as...", "Import previous save"} {
+	frame(dst, rect{150, 57, 232, 242}, 10, bar, border)
+	for i, name := range []string{"Examples", "New circuit", "Open circuit...", "Save circuit", "Save as...", "Import previous save"} {
 		y := 81 + i*38
 		if i > 0 {
 			y += 8
@@ -78,6 +78,8 @@ func (a *app) dropdown(dst *screen) {
 			case 3:
 				a.saveFile()
 			case 4:
+				a.saveAs()
+			case 5:
 				a.openLegacy()
 			}
 		})
@@ -91,8 +93,8 @@ func (a *app) dropdown(dst *screen) {
 		if i == 0 {
 			fill(dst, rect{161, y + 23, 210, 1}, border)
 		}
-		if i == 2 || i == 3 {
-			number(dst, []string{"Ctrl+O", "Ctrl+S"}[i-2], 364, y, 12, muted)
+		if i >= 2 && i <= 4 {
+			number(dst, []string{"Ctrl+O", "Ctrl+S", "Ctrl+Shift+S"}[i-2], 364, y, 12, muted)
 		}
 	}
 	if !a.submenu {

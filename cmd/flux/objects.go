@@ -104,7 +104,7 @@ func (a *app) gateLabels(dst *screen, p part, selected, ghost bool) {
 				name = polarity + " " + name
 			}
 		default:
-			if !selected && !ghost {
+			if !selected && !ghost && (compact || (p.Chip.Gate != "TG" && p.Chip.Gate != "TRI")) {
 				continue
 			}
 		}
@@ -146,7 +146,9 @@ func (a *app) drawObject(dst *screen, p part, selected, ghost bool, reading read
 	if selected || ghost {
 		outline = blue
 	}
-	if p.Kind == "chip" {
+	if p.isPackage() {
+		a.drawPackage(dst, p, b, at, pins, outline, paint, reading)
+	} else if p.Kind == "chip" || p.Kind == "mcu" {
 		for _, q := range pins {
 			tip := a.screen(q)
 			if abs(tip.X-at.X) > abs(tip.Y-at.Y) {
@@ -156,19 +158,33 @@ func (a *app) drawObject(dst *screen, p part, selected, ghost bool, reading read
 			}
 		}
 		frame(dst, b, max(2, int(.28*u)), raised, outline)
-		if a.zoom > .33 {
+		if p.Kind == "mcu" {
+			a.mcuFace(dst, p, b, at, pins, ghost)
+		} else if a.zoom > .33 {
 			for i, port := range p.Chip.ports() {
 				col := soft
 				if selected && a.group == nil && i == a.pinIndex {
 					col = mint
 				}
-				a.drawPinLabel(dst, at, a.screen(pins[i]), port.pinName(), col, b)
+				tip := a.screen(pins[i])
+				if port.Side == "L" && port.Number == 2 && (p.Chip.Gate == "DFF" || p.Chip.Gate == "JK") {
+					// Rising-edge marker follows the clock terminal through
+					// rotation and reflection, even if its label is edited.
+					d := p.orientation().apply(point{1, 0})
+					q := tip.add(point{d.X * int(u), d.Y * int(u)})
+					h := int(.25 * u)
+					line(dst, col, 1.6, q.X-d.Y*h, q.Y+d.X*h, q.X+d.X*h, q.Y+d.Y*h, q.X+d.Y*h, q.Y-d.X*h)
+				}
+				a.drawPinLabel(dst, at, tip, port.pinName(), col, b)
 			}
 			name := p.Chip.Title
 			if name == "" {
 				name = "Subcircuit"
 			}
 			w := float64(b.w) - 3.55*u
+			if p.Chip.Gate == "DFF" {
+				w = float64(b.w) - 2.5*u
+			}
 			fitText(dst, name, at.X, at.Y-int(.37*u), .65*u, w, fg)
 			detail := p.ID
 			if p.Text != "" {

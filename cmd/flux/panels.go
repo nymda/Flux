@@ -6,6 +6,7 @@ import (
 	"image"
 	"math"
 	"strings"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
@@ -55,7 +56,11 @@ func (a *app) Draw(dst *screen) {
 		}
 		fill(dst, rect{a.w - 377, 18, 118, 31}, panel)
 		a.clock(dst)
-		if readings && a.selected >= 0 && a.group == nil {
+		if a.selected >= 0 && a.group == nil && a.Parts[a.selected].isPackage() {
+			a.packageReadings(dst, a.Parts[a.selected])
+		} else if a.selected >= 0 && a.group == nil && a.Parts[a.selected].Kind == "mcu" {
+			a.mcuReadings(dst, a.Parts[a.selected])
+		} else if readings && a.selected >= 0 && a.group == nil {
 			y := a.inspectorSection()
 			if a.Parts[a.selected].Kind == "opamp" || a.Parts[a.selected].analogBlock() {
 				a.rails(dst, a.w-right+20, header+128)
@@ -66,6 +71,8 @@ func (a *app) Draw(dst *screen) {
 		if trace && !a.collapsed {
 			a.plot(dst)
 		}
+		a.drawEditors(dst)
+		a.clockTooltip(dst)
 		return
 	}
 	dst.Fill(panel)
@@ -74,6 +81,7 @@ func (a *app) Draw(dst *screen) {
 	a.library(dst)
 	a.inspector(dst)
 	a.scope(dst)
+	a.drawEditors(dst)
 	//a.toolbar(dst)
 	a.top(dst)
 	y := a.h - status
@@ -88,7 +96,7 @@ func (a *app) Draw(dst *screen) {
 	if a.sim.Circuit != nil {
 		step = a.sim.DT()
 	}
-	details := fmt.Sprintf("%d parts | dt %g us", len(a.Parts), step*1000000)
+	details := fmt.Sprintf("%s | dt %g us", a.partCountText, step*1000000)
 	if a.sim.autoRef != "" {
 		ref := " (-)"
 		if _, sine := a.sim.models[a.sim.autoRef].(*sim.SineSource); sine {
@@ -108,6 +116,7 @@ func (a *app) Draw(dst *screen) {
 		frame(dst, rect{x, y, width, 29}, 6, raised, border)
 		mid(dst, a.hover, x+width/2, y+14, 12, white)
 	}
+	a.clockTooltip(dst)
 }
 
 func (a *app) top(dst *screen) {
@@ -131,7 +140,7 @@ func (a *app) top(dst *screen) {
 	strong(dst.SubImage(image.Rect(160, 14, 327, 52)).(*screen), title, 163, 33, 16, white)
 	icon(dst, "down", 340, 34, muted)
 	a.iconButton(dst, 384, 33, "folder", "Open circuit  Ctrl+O", false, true, a.openFile)
-	a.iconButton(dst, 424, 33, "save", "Save circuit as...  Ctrl+S", false, true, a.saveFile)
+	a.iconButton(dst, 424, 33, "save", "Save circuit  Ctrl+S", false, true, a.saveFile)
 	if len(a.parents) > 0 {
 		r := rect{452, 15, min(270, a.w-922), 36}
 		c := raised
@@ -171,6 +180,50 @@ func (a *app) top(dst *screen) {
 func (a *app) clock(dst *screen) {
 	number(dst, fmt.Sprintf("%.2f ms", a.seconds*1e3), a.w-263, 34, 15, soft)
 }
+func (a *app) clockBounds() rect {
+	return rect{a.w - 377, 14, 128, 38}
+}
+
+func tickShare(d time.Duration) string {
+	percent := 100 * float64(d) / float64(tickBudget)
+	if percent > 0 && percent < .01 {
+		return "<0.01%"
+	}
+	return fmt.Sprintf("%.2f%%", percent)
+}
+
+func (a *app) clockTooltip(dst *screen) {
+	if !a.clockBounds().contains(a.mx, a.my) || a.menu || a.unitMenu || a.dragging || a.boxing || a.resizing || a.sliding || a.panning {
+		return
+	}
+	x, y := a.w-249-322, 56
+	frame(dst, rect{x, y, 322, 114}, 8, raised, border)
+	strong(dst, "Solver timing", x+14, y+18, 13, white)
+	number(dst, "Wall time", x+222, y+18, 12, muted)
+	number(dst, "Tick used", x+308, y+18, 12, muted)
+	fill(dst, rect{x + 14, y + 33, 294, 1}, border)
+	txt(dst, fmt.Sprintf("Tick (%d Hz)", tickRate), x+14, y+48, 13, soft)
+	number(dst, eng(tickBudget.Seconds(), "s"), x+222, y+48, 13, white)
+	if a.timingStats.steps == 0 {
+		txt(dst, "Run or step to measure solver time", x+14, y+81, 13, muted)
+		return
+	}
+	row := func(dy int, name string, d time.Duration) {
+		txt(dst, name, x+14, y+dy, 13, soft)
+		number(dst, eng(d.Seconds(), "s"), x+222, y+dy, 13, white)
+		col := mint
+		if d > tickBudget {
+			col = gold
+		}
+		number(dst, tickShare(d), x+308, y+dy, 13, col)
+	}
+	row(72, "Last "+eng(a.sim.DT(), "s")+" step", a.timingStats.last)
+	batchName := "Batch (1 step)"
+	if a.timingStats.steps > 1 {
+		batchName = fmt.Sprintf("Batch (%d steps)", a.timingStats.steps)
+	}
+	row(96, batchName, a.timingStats.total)
+}
 func (a *app) toolbar(dst *screen) {
 	y := header + 39
 	x := left + 19
@@ -196,17 +249,21 @@ const groupHeight = 28
 var groups = [...][]string{
 	{"LABELS & METERS", "label", "voltmeter", "ammeter", "probe"},
 	{"BASIC", "wire", "power", "ground", kindResistor, "pot", kindCapacitor, kindInductor, "transformer", kindDCSource, "pulse", "sine", "chip"},
-	{"INPUT & OUTPUT", "switch", "button", "LED", "lamp", "relay", "photoresistor", "thermistor", "sparkGap"},
+	{"INPUT & OUTPUT", "switch", "button", "LED", "lamp", "relay", "photoresistor", "thermistor", "sparkGap", sevenSegment},
 	{"DIODES", "rectifier", "zener", "schottky", "photodiode"},
 	{"TRANSISTORS", "NMOS", "PMOS", "NPN", "PNP"},
 	{"THYRISTORS", "thyristor", "triac", "diac"},
-	{"ICs", timer555},
+	icTools(),
 	{"BLOCKS", "opamp", "comparator",
-		"CMOS BUF", "CMOS NOT", "CMOS AND", "CMOS NAND", "CMOS OR", "CMOS NOR", "CMOS XOR", "CMOS XNOR"},
+		"CMOS BUF", "CMOS NOT", "CMOS AND", "CMOS NAND", "CMOS OR", "CMOS NOR", "CMOS XOR", "CMOS XNOR",
+		"CMOS Schmitt", "CMOS DFF", "CMOS SR", "CMOS JK", "CMOS TG", "CMOS TRI"},
 	{"BLOCKS - IDEAL", "ideal", "BUF", "NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR"},
 }
 
 func toolName(kind string) string {
+	if name := blockNames[strings.TrimPrefix(kind, "CMOS ")]; name != "" {
+		return name
+	}
 	if kind == timer555 {
 		return "555 timer"
 	}
@@ -233,6 +290,22 @@ func (a *app) matches(group, kind string) bool {
 		return strings.ReplaceAll(strings.ReplaceAll(strings.ToLower(s), "-", ""), " ", "")
 	}
 	query := normalize(a.search)
+	if pkg := hcParts[kind]; pkg != nil {
+		return strings.Contains(normalize(kind+" "+pkg.Function), query) || strings.Contains("ics", query) ||
+			strings.Contains(normalize(strings.Replace(kind, "HC", "", 1)), query) ||
+			(strings.Contains(pkg.Function, "mux") && strings.Contains("multiplexer", query)) ||
+			(strings.Contains(pkg.Function, "Shift") && strings.Contains("shiftregister", query)) ||
+			(kind == "74HC4511" && strings.Contains("sevensegmentdecoder", query))
+	}
+	if kind == sevenSegment && (strings.Contains("sevensegmentdisplay", query) || strings.Contains("7segmentdisplay", query)) {
+		return true
+	}
+	if kind == "mcu" && (strings.Contains("mcu14", query) || strings.Contains("lua", query) || query == "gpio") {
+		return true
+	}
+	if name := blockNames[strings.TrimPrefix(kind, "CMOS ")]; name != "" && (query == "logic" || strings.Contains(normalize(kind), query) || strings.Contains(normalize("CMOS "+name), query)) {
+		return true
+	}
 	if kind == "chip" && strings.Contains("chip", query) || kind == "power" && strings.Contains("voltage", query) {
 		return true
 	}
@@ -361,7 +434,11 @@ func (a *app) library(dst *screen) {
 				continue
 			}
 			active := a.tool == kind
-			hot := a.action(rect{r.x, t, r.w, b - t}, "", func() { a.choose(kind) })
+			tip := ""
+			if pkg := hcParts[kind]; pkg != nil {
+				tip = kind + " - " + pkg.Function
+			}
+			hot := a.action(rect{r.x, t, r.w, b - t}, tip, func() { a.choose(kind) })
 			clr, ic := soft, muted
 			if active {
 				box(dst, r, 6, blueBg)
@@ -392,7 +469,7 @@ func (a *app) library(dst *screen) {
 			case "power":
 				sy += 8
 				u = 11
-			case "chip":
+			case "chip", "mcu", timer555:
 				u = 6.4
 			case kindDCSource, "pulse", "sine", "pot":
 				u = 6.4
@@ -405,7 +482,12 @@ func (a *app) library(dst *screen) {
 				glyph.Chip = &board{Gate: kind}
 			}
 			symbol(dst, glyph, sx, sy, u, ic, ic, 0)
-			txt(dst, toolName(kind), 62, y, 15, clr)
+			if pkg := hcParts[kind]; pkg != nil {
+				strong(dst, kind, 55, y-7, 13, clr)
+				txt(dst, pkg.Function, 55, y+7, 11, ic)
+			} else {
+				txt(dst, toolName(kind), 62, y, 15, clr)
+			}
 			for _, shortcut := range placementKeys {
 				if shortcut.kind == kind {
 					number(dst, shortcut.key.String(), 183, y, 12, dim)
@@ -577,11 +659,11 @@ func (a *app) inspector(dst *screen) {
 		a.iconButton(dst, x+149, y, "rotate", "Rotate selection  R", false, true, a.rotate)
 		a.iconButton(dst, x+189, y, "delete", "Delete selection  Del", false, true, a.remove)
 		fill(dst, rect{x, y + 31, right - 40, 1}, edge)
-		txt(dst, "Wire and LED colour", x, y+56, 13, muted)
+		txt(dst, "Component colour", x, y+56, 13, muted)
 		a.colorControl(dst, x, y+76)
 		y += 96
 		fill(dst, rect{x, y + 31, right - 40, 1}, edge)
-		for i, s := range []string{"Drag a highlighted part", "to move the selection.", "", "Ctrl+C copies the selection.", "Ctrl+V previews a copy.", "X / Y mirror the selection.", "", "Shift-click to add or remove.", "Esc clears the selection."} {
+		for i, s := range []string{"Drag a highlighted part", "to move the selection.", "", "Ctrl+C copies the selection.", "Ctrl+X cuts the selection.", "Ctrl+V previews a paste.", "X / Y mirror the selection.", "", "Shift-click to add or remove.", "Esc clears the selection."} {
 			txt(dst, s, x, y+57+i*22, 14, soft)
 		}
 		return
@@ -599,6 +681,10 @@ func (a *app) inspector(dst *screen) {
 		dy = 6
 	}
 	glyph := part{Kind: p.Kind, Wiper: p.Wiper}
+	if p.Chip != nil && blockNames[p.Chip.Gate] != "" {
+		glyph.Kind = p.Chip.Gate
+		info.name = blockNames[glyph.Kind]
+	}
 	if p.is555() {
 		info.name = toolName(timer555)
 	}
@@ -624,7 +710,13 @@ func (a *app) inspector(dst *screen) {
 	}
 	w := right - 40
 	y += 51
-	if p.analogBlock() {
+	if p.isPackage() {
+		a.packageInspector(dst, p, x, y)
+		return
+	} else if p.Kind == "mcu" {
+		a.mcuInspector(dst, p, x, y)
+		return
+	} else if p.analogBlock() {
 		a.rails(dst, x, y)
 		a.iconButton(dst, x+w-17, y+14, "rotate", "Rotate  R", false, true, a.rotate)
 		a.iconButton(dst, x+w-17, y+49, "grid", "Edit CMOS circuit", false, true, func() { a.enterChip(a.selected) })
@@ -745,6 +837,8 @@ func (a *app) rails(dst *screen, x, y int) {
 	names := [2]string{"VS+", "VS-"}
 	if a.Parts[a.selected].is555() {
 		names = [2]string{"VCC", "GND"}
+	} else if b := a.Parts[a.selected].Chip; b != nil && blockNames[b.Gate] != "" {
+		names = [2]string{"VDD", "VSS"}
 	}
 	for i, volts := range []float64{r.positive, r.negative} {
 		row := y + 22 + i*20
@@ -759,6 +853,14 @@ func (a *app) measurements(dst *screen) {
 	vlabel, ilabel := "Voltage", "Current"
 	if p.hasOutput() || p.analogBlock() {
 		vlabel, ilabel = "Output", "Output I"
+	}
+	if p.Chip != nil {
+		switch p.Chip.Gate {
+		case "TG":
+			vlabel, ilabel = "Voltage B", "Current at B"
+		case "DFF", "SR", "JK":
+			vlabel, ilabel = "Output Q", "Current at Q"
+		}
 	}
 	switch p.Kind {
 	case "ammeter":
@@ -815,7 +917,7 @@ func (a *app) layoutScope() {
 	if height == 0 {
 		height = min(290, a.h*30/100)
 	}
-	height = max(180+a.toolHeight(), min(height, a.h-header-status-230))
+	height = max(180+a.toolHeight()+a.scopeBar().extra, min(height, a.h-header-status-230))
 	if a.collapsed {
 		height = 46
 	}
@@ -852,24 +954,45 @@ func (a *app) scope(dst *screen) {
 		grip = blue
 	}
 	box(dst, rect{left + a.canvas.w/2 - 26, top - 1, 52, 4}, 2, grip)
-	a.iconButton(dst, end-28, top+25, "minus", "Minimise oscilloscope", false, true, a.toggleScope)
-	a.scopeButtons(dst, top)
-	a.timeControl(dst, end, top+26)
+	b := a.scopeBar()
+	a.scopeButton(dst, b.collapseX, b.center, scopeH, "", "Minimise oscilloscope", false, a.toggleScope)
+	icon(dst, "minus", b.collapseX+scopeH/2, b.center, soft)
+	a.scopeButtons(dst, b)
+	a.timeControl(dst, b.timeX, b.center)
 	a.plot(dst)
 }
 
-// Use the same fixed cells for names, cursor values and hover detection.
-func (a *app) legendCell(ch int) rect {
-	cols, y, height := 8, header+a.canvas.h+12, 30
-	if a.canvas.w < 1020 {
-		cols = 4
-		y, height = header+a.canvas.h+9+ch/cols*24, 21
+const (
+	scopeH    = 32
+	scopeGap  = 6
+	scopeTab  = 74
+	scopeTime = 148
+)
+
+type scopeBar struct {
+	x, center, cols, pitch, extra, timeX, collapseX int
+}
+
+func (a *app) scopeBar() scopeBar {
+	// Reserve the controls first. Split leftover pixels between the outer
+	// margins so every channel and every internal gap stays identical.
+	const fixed = 2*(scopeTab+scopeGap) + scopeTime + scopeGap + scopeH
+	available := a.w - left - right - 24 - fixed
+	cols, extra := channelCount, 0
+	if available/cols < scopeTab+scopeGap {
+		cols, extra = channelCount/2, scopeH+scopeGap
 	}
-	const gap = 5
-	available := a.canvas.w - 380
-	pitch := (available + gap) / cols
-	x := left + 170 + (available+gap-cols*pitch)/2 + ch%cols*pitch
-	return rect{x, y, pitch - gap, height}
+	x := left + 12 + (available%cols)/2
+	pitch := available / cols
+	timeX := x + 2*(scopeTab+scopeGap) + cols*pitch
+	return scopeBar{x, header + a.canvas.h + 10 + (scopeH+extra)/2, cols, pitch, extra, timeX, timeX + scopeTime + scopeGap}
+}
+
+func (a *app) legendCell(ch int) rect {
+	b := a.scopeBar()
+	x := b.x + 2*(scopeTab+scopeGap) + ch%b.cols*b.pitch
+	y := b.center - (scopeH+b.extra)/2 + ch/b.cols*(scopeH+scopeGap)
+	return rect{x, y, b.pitch - scopeGap, scopeH}
 }
 
 func (a *app) legendAt(x, y int) int {
@@ -893,7 +1016,7 @@ func (a *app) scopeLegend(dst *screen, values sample, cursor bool) {
 		if i == hover {
 			back, outline = raised, traceColors[i]
 		}
-		frame(dst, r, 5, back, outline)
+		frame(dst, r, 6, back, outline)
 		if cursor && id != "" {
 			name := fmt.Sprintf("CH%d", i+1)
 			if r.w < 100 {
@@ -921,10 +1044,7 @@ func (a *app) scopeLegend(dst *screen, values sample, cursor bool) {
 }
 func (a *app) plotBounds() rect {
 	top := header + a.canvas.h
-	x, y := left+64, top+57+a.toolHeight()
-	if a.canvas.w < 1020 {
-		y += 10
-	}
+	x, y := left+64, top+10+scopeH+16+a.scopeBar().extra+a.toolHeight()
 	w, h := a.w-right-x-28, a.h-y-status-32
 	return rect{x, y, w + 1, h + 1}
 }
@@ -934,7 +1054,7 @@ func (a *app) plot(dst *screen) {
 	values, age, cursor := a.cursorSample(r)
 	a.scopeLegend(dst, values, cursor)
 	if a.scopePanel == "Measure" {
-		a.measurementRow(dst, y-31)
+		a.measurementRow(dst, y-16-scopeH/2)
 	}
 	fill(dst, rect{left, y - 10, a.canvas.w, a.h - status - y + 10}, panel)
 	fill(dst, rect{x, y, w, h}, bg)

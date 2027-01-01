@@ -19,6 +19,8 @@ Open **`bin\Flux.exe`** on Windows. The first circuit applies a 50 Hz pulse to a
 - [**Sine divider**](bin/divider.png): Run the example and drag RV1's wiper. Compare the 100 Hz input on CH 1 with the loaded wiper voltage on CH 2. Select V1 to change the frequency.
 - [**Relay lamps**](bin/relay.png): Run the example and click S1. A 5 V coil switches a separate 12 V lamp circuit. Watch LP1 fade as LP2 warms up. CH 1 shows the coil voltage, CH 2 and CH 3 the lamp voltages. D1 provides a path for coil current when S1 opens.
 - [**555 astable**](bin/555.png): CH 1 shows the output driving the LED. CH 2 shows C1 charging and discharging between 1/3 and 2/3 of the supply. Double-click X1 to [inspect the timer](bin/555-internal.png), then open X3 to see the latch.
+- [**MCU blink**](bin/mcu.png): Double-click MCU1 to edit its Lua program. CH 1 shows GPIO0 driving an LED through 680 Ohm. CH 2 shows the LED voltage. Change both `delay(5)` calls to `delay(2)` and press `Ctrl+Enter` to see the faster blink.
+- [**MCU 74HC595 display**](bin/74hc.png): Press Run to count from 0 to 9. GPIO10 sends data, GPIO7 clocks it into the shift register, and GPIO8 latches the finished byte. Each segment has a 470 Ohm resistor. CH 1-3 show the digital signals and CH 4 shows the voltage across segment a.
 - [**Nested divider**](bin/chip.png): With S1 closed, the 5 V supply drives a divider at about 2.5 mA. The meter and CH 1 show about 2.5 V. Double-click Divider, then Series, to edit the upper resistor. Change it to 3 kOhm and return to see about 1.25 V.
 
 The [examples folder](examples) holds the editable `.flx` files. Add a file and reopen the menu to see it. Flux looks for `examples` beside the executable, then one directory above it, then in the working directory. A standalone executable includes a copy of the shipped files. Opening a menu example starts a separate document.
@@ -39,7 +41,8 @@ The `sim` package uses only the Go standard library. The native desktop editor i
 - **Branches:** The inspector shows current at the wire's start, positive toward its end. At a junction the bands on each side follow the local current. Flux uses device pin currents and Kirchhoff's current law across the whole circuit, including subcircuit pins. Within a loop of ideal wires the current split is indeterminate. These segments stay still and their current reads `-`.
 - **[Select several items](bin/selection.png):** Press `V` and drag from empty space in either direction. The rectangle selects parts and wire segments it touches. Shift-drag another rectangle to extend the selection. Shift-click toggles individual items, including switches and buttons, without operating them. Click empty space or press Esc to clear the selection.
 - **Edit a group:** Drag a highlighted body or wire to move the group. `R` rotates it by 90 degrees around the active item; `Delete` removes it. Choose a swatch or enter `#RRGGBB` to recolour all selected wires and LEDs together. The inspector shows `Mixed` for different colours and `N/A` when the selection contains no wires or LEDs. Each group edit is one undo action. Esc cancels a drag.
-- **Copy and paste:** Select the parts and wires you want, or press `Ctrl+A` for the whole schematic. `Ctrl+C` copies the selection to the Flux clipboard. `Ctrl+V` previews it at the pointer. Move over the canvas, optionally rotate with `R`, then click or press Enter to place it. Esc cancels. Each paste uses new IDs and keeps the copied values, switch positions, colours and relative geometry. One `Ctrl+Z` undoes the whole paste. The clipboard works across circuits in the same running instance of Flux.
+- **Cut, copy and paste:** Select parts and wires, or press `Ctrl+A` for the current sheet. `Ctrl+C` copies the selection. `Ctrl+X` copies and removes it, leaving chip interface pins in place. `Ctrl+V` previews the clipboard at the pointer. Optionally rotate with `R`, then click or press Enter to place it. Esc cancels the preview. Each paste assigns IDs and keeps the copied values, switch positions, colours and relative geometry. Cut and paste are separate undo actions. The clipboard works across circuits in the same running instance of Flux.
+- **Parts counter:** The status bar shows simulated parts and schematic wires across the entire circuit, including every nested instance. Chip wrappers, interface pins, text labels and solver-generated connections are excluded. The editor's separate 5,000-object limit includes the wrappers, pins and labels.
 - **Move wires:** Drag a wire segment to translate both ends, or select the wire and drag one square handle to reconnect just that end. A wire moved by itself can disconnect from its old pins. When moving a component, attached wire endpoints follow its pins. `R` rotates a selected wire around its start.
 - **Edit:** Select a part, click its value, type a number and press Enter. A bare number uses the selected unit. Changing the dropdown keeps the number and changes the physical value: `2.2 uF` becomes `2.2 nF` if you choose `nF`. Explicit suffixes such as `470 Ohm`, `2.2k`, `100n`, `4.7uF` or `50mV` override the dropdown. Drag to move; `Delete` removes the selection. `Ctrl+Z` and `Ctrl+Y` undo and redo schematic changes. Topology edits and ordinary value changes restart the simulation history. Pulse and sine sources and the variable resistor support live edits.
 - **Pulse source:** Set amplitude and frequency in the inspector. The default pulse alternates between 5 V and 0 V at 50 Hz with a 50% duty cycle. Frequency edits preserve phase and accept positive values below 50 kHz. Select the pulse source to see `+` and `-` on its pins. The sine source has no polarity labels.
@@ -52,10 +55,16 @@ The `sim` package uses only the Go standard library. The native desktop editor i
 - **SPDT relay:** Connect the coil to A1 and A2. The moving contact connects COM to NC at rest and COM to NO after pickup. Set the coil's rated DC voltage in the inspector. Select the relay to identify its pins.
 - **Lamp:** Set rated voltage and power (default 5 V, 1 W). Current in either direction heats the filament. Cold filaments initially draw more current. The glow builds and fades with temperature.
 - **Operate:** Click a switch or hold a push button while running. Shift-drag moves either control. Space runs or pauses; `.` pauses and advances one 10 us step. Reset pauses at zero. While running, the editor targets 600 steps per second, deliberately slower than real time.
+- **[Solver timing](bin/solver-timing.png):** Hover over the elapsed simulation time at the top right. The popup shows wall time for the last successful step and the sum for its batch, each as a percentage of one 60 Hz tick (16.67 ms). Normal batches contain ten steps. Manual steps, triggers and catch-up batches can change that number. The percentages exclude rendering and scope sampling and can exceed 100%. Pausing retains the last measurement; reset clears it.
 - **Diodes:** The bar marks the cathode. Set the forward voltage for rectifier and Schottky diodes or the reverse breakdown voltage for a Zener. Use a series resistor to limit current.
 - **LEDs:** Select an LED to see its anode (A) and cathode (K). Click a colour swatch or enter `#RRGGBB` in the inspector. Each LED saves its own colour; older schematics default to amber. The centre's opacity is proportional to forward current: transparent at zero or reverse current, 50% at 5 mA and fully opaque at 10 mA and above. The outline stays visible. The display uses the latest completed current reading. The electrical model can still conduct more than 10 mA; use a series resistor.
 - **Amplifiers:** Search `opamp` or `comparator`. Both CMOS blocks need **VDD** (top) and **VSS** (bottom). For a single supply connect VSS to ground. For split supplies connect VSS to the negative rail and ground the midpoint. The upper left input is `+` and the lower left input is `-` before rotation. Use negative feedback for linear amplification. The comparator drives toward VDD when `+` exceeds `-` and toward VSS when `+` is lower. The inspector shows the rail voltages, output voltage, current into the output and total absorbed power.
 - **Logic:** Blocks contains the real op-amp, comparator and CMOS gates. Blocks - Ideal contains the ideal op-amp and ideal gates. Both sets include the buffer, NOT, AND, NAND, OR, NOR, XOR and XNOR. Search `logic` for both sets or `CMOS` for the transistor circuits.
+- **[CMOS building blocks](bin/logic-blocks.png):** Find all six under **Blocks**. Connect VDD and VSS, then drive inputs between the rails. Try 0 V and 5 V. Double-click to inspect and edit the transistors or nested gates. The external scope channel measures Q on storage blocks, B on the transmission gate and Y on the other blocks.
+- **Schmitt trigger:** Non-inverting. The output switches high near 2/3 of the supply span on a rising input and low near 1/3 on a falling input. Between thresholds it retains its previous state.
+- **SR latch:** Active-high S sets Q and R resets Q. Both low holds the state. Avoid both high: both NOR outputs go low and simultaneous release is ambiguous in hardware. The sampled feedback path lets /Q follow a reset one simulation step after Q.
+- **[D flip-flop](bin/dff-internal.png):** Captures D on the rising edge of CLK. Connect /Q back to D for a divide-by-two circuit. **JK flip-flop:** On each rising edge, JK = 00 holds, 01 resets, 10 sets and 11 toggles. Keep the data stable for at least one simulation step before the edge. Start CLK low.
+- **Transmission gate:** EN high connects A and B in either direction for signals within the rails. **Tri-state buffer:** EN high drives Y from A. EN low leaves either switch in high impedance. Use a pull-up or pull-down to define an idle bus voltage.
 - **ICs - 555 timer:** The eight pins follow DIP numbering viewed from above. Connect 1 GND and 8 VCC. Tie 4 /RST to VCC for normal operation. Pull it low to force 3 OUT low and turn on the 7 DIS discharge transistor. Otherwise, taking 2 TRIG below half the voltage on 5 CTRL sets the output high. With TRIG released, raising 6 THR above CTRL clears it. CTRL defaults to 2/3 VCC. All references are relative to pin 1.
 - **555 timing:** For a one-shot, connect THR and DIS to an RC junction, with R to VCC and C to ground. Pulse TRIG low briefly. The high interval is approximately `ln(3)*R*C`. For repeated pulses, use the astable example: R1 from VCC to DIS, R2 from DIS to TRIG and THR, C1 from TRIG and THR to ground. High and low intervals are approximately `ln(2)*(R1+R2)*C1` and `ln(2)*R2*C1`. Use intervals much longer than the 10 us simulation step. The CMOS latch uses one step of feedback delay.
 - **Measure:** Select a component and click **CH 1** through **CH 8** to assign or remove a voltage trace. Trace colours match the LED swatches. Drag the scope's top edge to resize it. Click the far-right `-` to hide the plot and `+` to restore the previous height. Recording continues while hidden. A wire, wiper or amplifier output shows its voltage relative to ground. The transformer, relay, SCR and TRIAC show P1-P2, A1-A2, A-K and MT2-MT1 respectively. Other parts show the first pin relative to the last pin. Current is positive into pin 0. Power includes every pin.
@@ -65,7 +74,7 @@ The `sim` package uses only the Go standard library. The native desktop editor i
 - **[Single-shot trigger](bin/scope-trigger.png):** Click **Trigger**, select the channel, cycle through Rising, Falling or Either, and enter the level in volts (e.g. `2.5` or `-50mV`). **Arm + run** starts or continues simulation. The entire circuit pauses at the first matching crossing, even with the scope hidden. The last sample is the first one at or beyond the level. Use **Run** to continue freely or **Arm + run** to catch the next crossing. **Disarm** cancels the trigger and leaves the simulation running. Changing trigger settings, changing trace assignments, switching sheets or rebuilding the circuit clears the trigger.
 - **Time per division:** Use `-` and `+` beside the scale to choose from 10 us/div to 100 ms/div. Click the scale itself to restore 5 ms/div (50 ms across ten divisions). The newest sample stays at the right. Expanding the window keeps the available history and leaves space for new samples. The setting is saved in the `.flx` file. Older circuits open at 5 ms/div.
 - **Navigate:** `V` selects, Esc cancels, the mouse wheel zooms down to 10%, middle drag pans and `F` restores the original view. The editor hides grid dots, junction markers and part labels at 33% zoom or below.
-- **Save and open:** `Ctrl+S` opens the Windows Save As dialog. Choose a folder and filename; Flux adds `.flx` and asks before replacing an existing file. `Ctrl+O` opens a circuit. The folder and disk buttons offer the same actions. A `.flx` file stores a versioned JSON schematic including selected units, explicit junctions and eight scope assignments. Older two-channel files and bent wires load automatically. Simulation history and the clipboard are transient. Save before changing examples or closing.
+- **Save and open:** `Ctrl+S` or the disk button saves directly to the current `.flx` file. New circuits, examples opened from the menu and imported JSON files prompt for a destination on first save. Use `Ctrl+Shift+S` for Save As to change the destination. The dialog confirms replacement of an existing file. `Ctrl+O` or the folder button opens a circuit. A `.flx` file stores a versioned JSON schematic including selected units, explicit junctions and eight scope assignments. Older two-channel files and bent wires load automatically. Simulation history and the clipboard are transient. Save before changing examples or closing.
 - **Older circuits:** Choose **Import previous save** from the circuit menu to open `%APPDATA%\FluxCircuit\circuit.json`, or choose the legacy JSON filter in Open. Save a new `.flx` copy to keep the original. Real op-amps in old schematics now require wiring both supply pins; the old fixed swing setting is ignored.
 
 ## CMOS and ideal gates
@@ -76,6 +85,75 @@ The `sim` package uses only the Go standard library. The native desktop editor i
 - **Inspect a gate:** Double-click to enter the subcircuit. The internal scope starts with Y on CH 1, A on CH 2 and B on CH 3 when present. Select a transistor to inspect its current or edit its threshold. Each placement and pasted copy can be edited independently. Inside a [CMOS XOR](bin/xor-internal.png), double-click any NAND to inspect its transistors.
 - **Construction:** The NOT gate uses one PMOS and one NMOS. The buffer uses two inverters. NAND and NOR use complementary series and parallel networks. AND and OR add an output inverter. XOR uses four nested NANDs and XNOR uses four nested NORs. These circuits inherit the existing 1.5 V default transistor threshold and generic MOSFET model, which omits parasitic capacitances and device-specific timing.
 - **Ideal:** Existing saved gates keep their original wiring and behavior. The inspector sets the high level (default 5 V). The switching threshold is half this level. The output uses a 25 Ohm driver with an internal ground reference.
+
+## 74HC logic and seven-segment displays
+
+Find the 74HC parts under **ICs**. Search by part number (`74HC595` or `595`) or function (`shift register`, `mux`, `counter`). With the notch at the top, pin 1 is beside the dot at the upper left. Pin numbers run down the left side and back up the right. The notch, dot and terminals follow rotation and mirroring. A leading `/` indicates an active-low signal.
+
+Connect VCC and GND, and tie unused digital inputs to defined levels. Connect VEE to GND on the 4051, 4052 and 4053 for single-supply use. Use pull-ups with open-drain gates. Select a package to see its supply current, power and pin voltages. Click a pin in the inspector to read its current and assign a scope channel. `U1/P11` measures physical pin 11 relative to U1's GND. Current is positive into the package.
+
+The following 72 models use the `74HC` prefix:
+
+| Function | Part numbers |
+|---|---|
+| Logic gates and buffers | 00, 02, 03, 04, 05, 07, 08, 09, 10, 11, 14, 17, 20, 21, 27, 30, 32, 86, 132, 133 |
+| Tri-state drivers and bus transceivers | 125, 126, 240, 244, 245, 540, 541 |
+| Decoders, encoder and display driver | 42, 138, 139, 148, 154, 238, 4511 |
+| Digital multiplexers | 151, 153, 157, 158, 251, 253, 257, 258 |
+| Comparators and adder | 85, 283, 688 |
+| Flip-flops, latches and registers | 74, 112, 174, 175, 259, 273, 373, 374, 573, 574 |
+| Shift registers | 164, 165, 194, 595 |
+| Counters and dividers | 160, 161, 162, 163, 192, 193, 393, 4017, 4040 |
+| Analogue multiplexers and switches | 4051, 4052, 4053, 4066 |
+
+These are behavioural models with electrical input and output pins. Each package samples its inputs once per accepted step and presents the resulting drive on the next solve. Allow a 10 us step per stage. In MCU programs use `yield()` between clock transitions so each level reaches the circuit. Power-up initializes stored data to zero. A supply below 2 V resets the part and releases the outputs. Ordinary inputs switch at half the supply span. Schmitt inputs use 30% and 70%. Driven outputs connect through 40 Ohm to the selected rail. Each signal pin has 1 GOhm leakage to local GND and each supply has a 1 MOhm idle load. Selected analogue paths conduct in either direction through 70 Ohm. The models omit nanosecond timing, clamp diodes, signal range limits, damage and temperature dependence.
+
+Place **Input & Output -> 7-segment LED** for a [common-cathode digit](bin/seven-segment.png). Connect K to the return and drive anodes a through g through individual resistors. Segment a is at the top; b through f continue clockwise, and g is the centre bar. The eight terminals include no decimal point. The inspector sets the forward voltage and colour for all seven LEDs, using the same swatches and `#RRGGBB` field as a single LED. Brightness follows each segment's own current. The inspector shows the total current and power; select a segment to measure it relative to K.
+
+For a four-bit interface, connect the **74HC4511** outputs a through g to the corresponding resistors. Hold `/LT` and `/BI` high and `LE` low. Drive A through D with a BCD digit (A is the least significant bit). Raising `LE` holds the digit. Pull `/BI` low to blank the display or `/LT` low to test all seven segments.
+
+## Lua microcontroller
+
+Place **ICs -> Microcontroller**, connect VIN and GND, and press Run. Each MCU-14 has four pins per side. P0 through P13 are GPIOs numbered 0 through 13 in Lua. Click a GPIO in the inspector and then a channel button to plot its voltage relative to the MCU's GND.
+
+Double-click a controller to open its editor. Drag the title bar to move it or any edge or corner to resize it. You can [open several editors](bin/mcu-editors.png) on the same sheet. Click a window to bring it forward. Use the wheel for scrolling, Shift+wheel for horizontal scrolling, and the wheel over the console for older messages. Standard selection, clipboard, undo and redo shortcuts work in the editor. Esc returns keyboard focus to the circuit.
+
+- **Apply** (`Ctrl+Enter`) checks syntax and restarts just that controller on the next simulation batch. A syntax error leaves the previous program running. Runtime errors release the GPIOs and halt the affected controller. The editor displays the error.
+- **Restart** starts the last applied program again. **Revert** replaces the draft with that program. **Run**, **Pause** and **Step** control the whole circuit.
+- **Save** (`Ctrl+S`) stores both the applied program and any draft marked `*` in the `.flx` document. Closing an editor keeps the draft. Copied and nested controllers have independent programs. Runtime state and console output are transient.
+
+`init()` runs once after power-up or restart. `loop()` runs repeatedly. Each new MCU starts with a blink program. Here is another example that reads a sensor on P0 and drives P1:
+
+```lua
+function init()
+    pinMode(0, ANALOG)
+    pinMode(1, OUTPUT)
+end
+
+function loop()
+    local volts = analogRead(0)
+    digitalWrite(1, volts < 2.5)
+    print("Sensor voltage:", volts)
+    delay(1)
+end
+```
+
+| Lua function | Behaviour |
+|---|---|
+| `pinMode(pin, mode)` | `INPUT` (default), `INPUT_PULLUP`, `INPUT_PULLDOWN`, `OUTPUT`, `OPEN_DRAIN` or `ANALOG`. Resets the output latch low and disables PWM. |
+| `digitalWrite(pin, value)` | Write `HIGH` (1) or `LOW` (0) to an output. Also accepts booleans. HIGH releases an open-drain pin. |
+| `digitalRead(pin)` | Returns 1 or 0. Compare with `HIGH` explicitly because Lua treats numeric zero as true. |
+| `analogRead(pin)` | Actual pin voltage in volts above local GND. |
+| `analogWrite(pin, duty)` | Configures a 1 kHz push-pull PWM output. 0 is off, 128 is half duty, 255 is fully on. PWM continues during delays. |
+| `delay(ms)`, `delayMicroseconds(us)` | Sleep until the first simulation step at or after the requested time. |
+| `millis()`, `micros()` | Whole simulated milliseconds or microseconds since this MCU booted. |
+| `yield()`, `print(...)` | Wait for the next step or write to the bounded console. |
+
+Use 2.7-5.5 V between VIN and GND. Below 2.5 V the MCU resets and releases its outputs. It boots again at 2.7 V. HIGH connects to VIN and LOW connects to GND through a 30 Ohm driver, so loading can change the measured voltage. Pull resistors are 40 kOhm. Each GPIO has 100 MOhm leakage to GND, and the supply has a 1 MOhm idle load. Inputs switch high at 70% of the supply span and low at 30%, retaining the previous value between thresholds. The inspector warns above 5.5 V or 25 mA on a pin. No damage is simulated.
+
+Each powered MCU runs its own [GopherLua](https://github.com/yuin/gopher-lua) 5.1 VM on a Go goroutine. Each accepted 10 us step samples inputs, runs up to 100 VM instructions per awake controller, and prepares outputs for the next solve. Multiple writes to the same pin within one slice leave the final value. Add `yield()` between writes to make each level visible. Timers use simulated time: at Flux's target 600 steps per wall-clock second, 5 ms of simulation takes about 0.83 seconds to watch.
+
+Firmware has basic Lua functions, deterministic `math` functions and the GPIO API. The environment excludes filesystem, network, OS, debug, package loading and dynamic compilation functions. Limits include 32 KiB of source per program, 64 call frames, 4 KiB per concatenated string and a periodic estimate of live Lua data with a 1 MiB threshold. The console retains up to 64 lines and 4 KiB. These are in-process safeguards. Use trusted circuit files.
 
 ## Labels and meters
 

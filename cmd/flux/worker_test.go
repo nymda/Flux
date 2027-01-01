@@ -20,6 +20,43 @@ func receive(t *testing.T, a *app) {
 	}
 }
 
+func TestSolverTiming(t *testing.T) {
+	a := &app{worker: newWorker()}
+	defer a.worker.close()
+	a.open(example(10))
+	a.schedule()
+	if a.timingStats != (solverTiming{}) {
+		t.Fatal("timing before first step")
+	}
+	a.once()
+	receive(t, a)
+	single := a.timingStats
+	if single.steps != 1 || single.last <= 0 || single.last != single.total {
+		t.Fatal("manual step", single)
+	}
+	a.toggle()
+	a.schedule()
+	receive(t, a)
+	got := a.timingStats
+	if got.steps != stepsPerTick || got.last <= 0 || got.total <= got.last {
+		t.Fatal("batch timing", got)
+	}
+	a.toggle()
+	a.schedule()
+	if a.timingStats != got {
+		t.Fatal("pause lost timing")
+	}
+	a.submit(maxBatch)
+	a.restart()
+	receive(t, a)
+	if a.timingStats != (solverTiming{}) {
+		t.Fatal("stale worker timing after reset")
+	}
+	if tickShare(tickBudget/2) != "50.00%" || tickShare(2*tickBudget) != "200.00%" || tickShare(time.Microsecond) != "<0.01%" {
+		t.Fatal("incorrect tick percentages")
+	}
+}
+
 func TestWorkerMatchesSequentialSteps(t *testing.T) {
 	a := &app{worker: newWorker()}
 	defer a.worker.close()
@@ -106,7 +143,7 @@ func TestEditDuringSlowStep(t *testing.T) {
 
 func TestLEDAlphaAndScope(t *testing.T) {
 	a := &app{}
-	a.open(example(0))
+	a.open(loadedRC())
 	a.once()
 	if a.readings[a.index("D1")].alpha != 0 {
 		t.Fatal("LED lit under leakage")

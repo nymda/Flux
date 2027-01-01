@@ -1,0 +1,310 @@
+{
+  "Version": 1,
+  "Title": "Untitled circuit",
+  "Parts": [
+    {
+      "Kind": "sine",
+      "ID": "V1",
+      "At": {
+        "X": 14,
+        "Y": 2
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 230,
+      "Closed": false,
+      "Unit": "V",
+      "Frequency": 50
+    },
+    {
+      "Kind": "lamp",
+      "ID": "LP1",
+      "At": {
+        "X": 14,
+        "Y": -5
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 230,
+      "Closed": false,
+      "Unit": "V",
+      "Mirrored": true,
+      "Watts": 500,
+      "PowerUnit": "W"
+    },
+    {
+      "Kind": "wire",
+      "ID": "W2",
+      "At": {
+        "X": 14,
+        "Y": 0
+      },
+      "End": {
+        "X": 14,
+        "Y": -3
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "triac",
+      "ID": "TRI1",
+      "At": {
+        "X": 7,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 0.005,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W3",
+      "At": {
+        "X": 7,
+        "Y": -2
+      },
+      "End": {
+        "X": 7,
+        "Y": -10
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W4",
+      "At": {
+        "X": 7,
+        "Y": 2
+      },
+      "End": {
+        "X": 7,
+        "Y": 7
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W5",
+      "At": {
+        "X": 0,
+        "Y": 7
+      },
+      "End": {
+        "X": 14,
+        "Y": 7
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "diac",
+      "ID": "DI1",
+      "At": {
+        "X": 3,
+        "Y": 1
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 0,
+      "Value": 32,
+      "Closed": false
+    },
+    {
+      "Kind": "R",
+      "ID": "R1",
+      "At": {
+        "X": 0,
+        "Y": -2
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 2200,
+      "Closed": false,
+      "Unit": "kOhm"
+    },
+    {
+      "Kind": "wire",
+      "ID": "W6",
+      "At": {
+        "X": 0,
+        "Y": 0
+      },
+      "End": {
+        "X": 0,
+        "Y": 2
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W7",
+      "At": {
+        "X": 0,
+        "Y": 1
+      },
+      "End": {
+        "X": 1,
+        "Y": 1
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "pot",
+      "ID": "RV1",
+      "At": {
+        "X": 0,
+        "Y": -8
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 3,
+      "Value": 300000,
+      "Closed": false,
+      "Unit": "kOhm"
+    },
+    {
+      "Kind": "wire",
+      "ID": "W9",
+      "At": {
+        "X": 2,
+        "Y": -10
+      },
+      "End": {
+        "X": 2,
+        "Y": -8
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W10",
+      "At": {
+        "X": 0,
+        "Y": -4
+      },
+      "End": {
+        "X": 0,
+        "Y": -6
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W15",
+      "At": {
+        "X": 14,
+        "Y": -10
+      },
+      "End": {
+        "X": 14,
+        "Y": -7
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "C",
+      "ID": "C1",
+      "At": {
+        "X": 0,
+        "Y": 4
+      },
+      "End": {
+        "X": 0,
+        "Y": 0
+      },
+      "Turn": 1,
+      "Value": 1.1e-7,
+      "Closed": false,
+      "Unit": "nF"
+    },
+    {
+      "Kind": "wire",
+      "ID": "W14",
+      "At": {
+        "X": 0,
+        "Y": 6
+      },
+      "End": {
+        "X": 0,
+        "Y": 7
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W16",
+      "At": {
+        "X": 14,
+        "Y": 4
+      },
+      "End": {
+        "X": 14,
+        "Y": 7
+      },
+      "Turn": 1,
+      "Value": 0,
+      "Closed": false
+    },
+    {
+      "Kind": "wire",
+      "ID": "W1",
+      "At": {
+        "X": 0,
+        "Y": -10
+      },
+      "End": {
+        "X": 14,
+        "Y": -10
+      },
+      "Turn": 0,
+      "Value": 0,
+      "Closed": false
+    }
+  ],
+  "Channels": [
+    "LP1",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ]
+}

@@ -232,7 +232,7 @@ type parentSheet struct {
 	index      int
 	zoom       float64
 	pan        point
-	undo, redo []board
+	undo, redo []historyEntry
 	prefix     string
 }
 
@@ -297,6 +297,8 @@ func (a *app) leaveChip() {
 }
 
 func (a *app) switchView(selected int) {
+	a.packageData = nil
+	a.editors, a.focusEditor, a.mcuData = nil, nil, nil
 	a.clearTrigger()
 	a.nodes = nil
 	a.choose("select")

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flux/internal/firmware"
 	"fmt"
 	"image"
 	"image/png"
@@ -45,7 +46,7 @@ func (p *preview) Draw(dst *screen) {
 	}
 	im := image.NewRGBA(dst.Bounds())
 	dst.ReadPixels(im.Pix)
-	for _, size := range []image.Point{{1360, 840}, {1120, 720}} {
+	for _, size := range []image.Point{{1360, 840}, {1120, 720}, {1920, 1080}} {
 		if err := checkPartialDraw(size); err != nil {
 			p.done, p.err = true, err
 			return
@@ -59,6 +60,66 @@ func (p *preview) Draw(dst *screen) {
 	p.err = savePreview("preview", im)
 	if p.err != nil {
 		return
+	}
+	{
+		a := &app{}
+		a.Layout(im.Bounds().Dx(), im.Bounds().Dy())
+		a.open(mcuDemo())
+		defer a.sim.Close()
+		for i := range len(groups) - 3 {
+			a.toggleGroup(i)
+		}
+		for range 175 {
+			a.submit(maxBatch)
+		}
+		a.openEditor(0)
+		a.running = true
+		a.Draw(dst)
+		dst.ReadPixels(im.Pix)
+		if p.err = savePreview("mcu", im); p.err != nil {
+			return
+		}
+		b := blank()
+		controller(&b, point{-7, 0}, firmware.Starter, 5, 0)
+		controller(&b, point{7, 0}, `function init()
+    pinMode(1, INPUT_PULLUP)
+end
+
+function loop()
+    print("GPIO1", analogRead(1))
+    delay(1)
+end`, 3.3, 0)
+		a.open(b)
+		defer a.sim.Close()
+		for range 8 {
+			a.submit(maxBatch)
+		}
+		a.openEditor(0)
+		a.openEditor(3)
+		a.Draw(dst)
+		dst.ReadPixels(im.Pix)
+		if p.err = savePreview("mcu-editors", im); p.err != nil {
+			return
+		}
+		a.open(displayDemo())
+		defer a.sim.Close()
+		a.search = "74HC"
+		for range 78 {
+			a.submit(maxBatch)
+		}
+		if a.fault != nil {
+			p.err = a.fault
+			return
+		}
+		for i, name := range []string{"74hc", "seven-segment"} {
+			a.selectOne(1 + i)
+			a.redraw = true
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview(name, im); p.err != nil {
+				return
+			}
+		}
 	}
 	for _, ex := range []struct {
 		index int
@@ -110,6 +171,15 @@ func (p *preview) Draw(dst *screen) {
 			return
 		}
 		if ex.index == 10 {
+			clock := a.clockBounds()
+			a.submit(stepsPerTick)
+			a.mx, a.my = clock.x+clock.w/2, clock.y+clock.h/2
+			a.redraw = true
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview("solver-timing", im); p.err != nil {
+				return
+			}
 			cell := a.legendCell(1)
 			a.mx, a.my = cell.x+cell.w/2, cell.y+cell.h/2
 			a.redraw = true
@@ -176,6 +246,33 @@ func (p *preview) Draw(dst *screen) {
 			dst.ReadPixels(im.Pix)
 			if err := savePreview("xor-internal", im); err != nil {
 				p.err = err
+				return
+			}
+			a.open(blank())
+			a.toggleScope()
+			a.zoom = .85
+			for j, kind := range []string{"Schmitt", "TRI", "TG", "SR", "DFF", "JK"} {
+				a.choose("CMOS " + kind)
+				atGrid(a, point{(j%3 - 1) * 12, j/3*12 - 7})
+				a.canvasClick(false)
+			}
+			a.selectOne(a.index("X5"))
+			a.choose("select")
+			a.submit(3)
+			if a.fault != nil || len(a.Parts) != 6 {
+				p.err = fmt.Errorf("block placement: %v", a.fault)
+				return
+			}
+			_, a.scroll = a.paletteSize()
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview("logic-blocks", im); p.err != nil {
+				return
+			}
+			a.enterChip(a.index("X5"))
+			a.Draw(dst)
+			dst.ReadPixels(im.Pix)
+			if p.err = savePreview("dff-internal", im); p.err != nil {
 				return
 			}
 		}
@@ -256,14 +353,15 @@ func checkControls(size image.Point) error {
 	a.resizeScope(350)
 	a.resizing = false
 	draw()
-	if !click(x-28, 375) || !a.collapsed || !click(x-28, header+a.canvas.h+24) || a.collapsed || header+a.canvas.h != 350 {
+	barY := a.scopeBar().center
+	if !click(x-28, barY) || !a.collapsed || !click(x-28, header+a.canvas.h+24) || a.collapsed || header+a.canvas.h != 350 {
 		return fmt.Errorf("scope restore failed")
 	}
-	row := a.plotBounds().y + 38 - 31
-	if !click(left+40, 378) || a.scopePanel != "Measure" || !click(left+44, row) || a.measureCh != 1 || !click(left+110, row) || !a.timing {
+	row := a.plotBounds().y + scopeGap
+	if !click(left+40, barY) || a.scopePanel != "Measure" || !click(left+44, row) || a.measureCh != 1 || !click(left+110, row) || !a.timing {
 		return fmt.Errorf("scope measurements unreachable")
 	}
-	if !click(left+120, 378) || a.scopePanel != "Trigger" || !click(left+44, row) || a.triggerCh != 1 || !click(left+110, row) || a.edgeMode != 1 || !click(left+270, row) || a.edit != "trigger" {
+	if !click(left+120, barY) || a.scopePanel != "Trigger" || !click(left+44, row) || a.triggerCh != 1 || !click(left+110, row) || a.edgeMode != 1 || !click(left+270, row) || a.edit != "trigger" {
 		return fmt.Errorf("trigger settings unreachable")
 	}
 	a.replace, a.buffer = false, "250mV"
@@ -277,7 +375,7 @@ func checkControls(size image.Point) error {
 		return fmt.Errorf("wiper control failed")
 	}
 	a.sliding = false
-	if !click(x-71, 376) || a.scopeWindow() != samples || !click(x-185, 376) || a.scopeWindow() != 2000 || !click(x-128, 376) || a.scopeWindow() != samples {
+	if !click(x-71, barY) || a.scopeWindow() != samples || !click(x-185, barY) || a.scopeWindow() != 2000 || !click(x-128, barY) || a.scopeWindow() != samples {
 		return fmt.Errorf("timebase buttons failed")
 	}
 	a.selectOne(a.index("V1"))
@@ -414,6 +512,31 @@ func checkControls(size image.Point) error {
 	draw()
 	if !click(x+45, 225+secondFieldOffset) || a.edit != "secondary" {
 		return fmt.Errorf("secondary turns control")
+	}
+	a.edit = ""
+	b = blank()
+	b.add(part{Kind: "74HC154", At: point{-6, 0}, Turn: 1})
+	b.add(part{Kind: sevenSegment, At: point{9, 0}, Value: 2})
+	a.open(b)
+	a.selectOne(0)
+	draw()
+	if !click(x+159, header+215) || a.pinIndex != 23 || !click(x+195, header+600) || a.Channels[7] != "U1/P24" {
+		return fmt.Errorf("DIP pin selection or scope failed")
+	}
+	a.selectOne(1)
+	draw()
+	if !click(x+161, header+202) || a.Parts[1].LEDColor != ledColors[1] {
+		return fmt.Errorf("segment colour swatch")
+	}
+	if !click(x+57, header+212) || a.edit != "color" {
+		return fmt.Errorf("segment hex input")
+	}
+	a.buffer, a.replace = "#20b070", false
+	if !a.commitEdit() || a.Parts[1].ledColor() != "#20B070" {
+		return fmt.Errorf("segment hex edit")
+	}
+	if !click(x+47, header+398) || a.pinIndex != 6 || !click(x+38, header+569) || a.Channels[0] != "DS1/P7" {
+		return fmt.Errorf("segment pin selection or scope failed")
 	}
 	return nil
 }

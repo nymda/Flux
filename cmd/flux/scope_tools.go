@@ -111,13 +111,13 @@ func (a *app) scopeStats(ch int, timing bool) (scopeStats, bool) {
 
 func (a *app) toolHeight() int {
 	if a.scopePanel != "" {
-		return 38
+		return scopeH + scopeGap
 	}
 	return 0
 }
 
 func (a *app) scopeButton(dst *screen, x, y, w int, name, tip string, active bool, fn func()) {
-	r := rect{x, y - 14, w, 28}
+	r := rect{x, y - scopeH/2, w, scopeH}
 	hot := a.action(r, tip, fn)
 	back, line, col := bg, border, soft
 	if active {
@@ -140,7 +140,7 @@ func (a *app) nextTrace(ch int) int {
 	return ch
 }
 
-func (a *app) scopeButtons(dst *screen, top int) {
+func (a *app) scopeButtons(dst *screen, b scopeBar) {
 	for i, name := range []string{"Measure", "Trigger"} {
 		active := a.scopePanel == name
 		title := name
@@ -151,7 +151,7 @@ func (a *app) scopeButtons(dst *screen, top int) {
 				title = "Triggered"
 			}
 		}
-		a.scopeButton(dst, left+9+77*i, top+28, 73, title, name+" options", active || title != name, func() {
+		a.scopeButton(dst, b.x+(scopeTab+scopeGap)*i, b.center, scopeTab, title, name+" options", active || title != name, func() {
 			a.scopePanel = name
 			if active {
 				a.scopePanel = ""
@@ -162,8 +162,8 @@ func (a *app) scopeButtons(dst *screen, top int) {
 	if a.scopePanel == "" {
 		return
 	}
-	y := a.plotBounds().y - 31
-	x := left + 12
+	y := a.plotBounds().y - 16 - scopeH/2
+	x := b.x
 	ch := &a.measureCh
 	if a.scopePanel == "Trigger" {
 		ch = &a.triggerCh
@@ -175,7 +175,7 @@ func (a *app) scopeButtons(dst *screen, top int) {
 	if a.Channels[*ch] == "" {
 		name = "No CH"
 	}
-	a.scopeButton(dst, x, y, 64, name, "Next assigned channel", false, func() {
+	a.scopeButton(dst, x, y, scopeTab, name, "Next assigned channel", false, func() {
 		*ch = a.nextTrace(*ch)
 		if ch == &a.triggerCh {
 			a.clearTrigger()
@@ -187,10 +187,10 @@ func (a *app) scopeButtons(dst *screen, top int) {
 		if a.timing {
 			mode = "Timing"
 		}
-		a.scopeButton(dst, x+71, y, 81, mode, "Toggle voltage / timing at 50% of visible range", false, func() { a.timing = !a.timing })
+		a.scopeButton(dst, x+scopeTab+scopeGap, y, scopeTab, mode, "Toggle voltage / timing at 50% of visible range", false, func() { a.timing = !a.timing })
 		return
 	}
-	a.scopeButton(dst, x+72, y, 84, edgeNames[a.edgeMode], "Change trigger edge", false, func() {
+	a.scopeButton(dst, x+scopeTab+scopeGap, y, scopeTab, edgeNames[a.edgeMode], "Change trigger edge", false, func() {
 		a.edgeMode = (a.edgeMode + 1) % len(edgeNames)
 		a.clearTrigger()
 	})
@@ -210,11 +210,11 @@ func (a *app) scopeButtons(dst *screen, top int) {
 		state = "Triggered"
 	}
 	txt(dst, state, x+356, y, 13, muted)
-	a.scopeButton(dst, a.w-right-128, y, 113, action, "Pause the simulation at the next crossing", a.armed != nil, a.armTrigger)
+	a.scopeButton(dst, b.collapseX+scopeH-113, y, 113, action, "Pause the simulation at the next crossing", a.armed != nil, a.armTrigger)
 }
 
 func (a *app) measurementRow(dst *screen, y int) {
-	x := left + 172
+	x := a.legendCell(0).x
 	w := a.w - right - x - 8
 	fill(dst, rect{x, y - 15, w, 31}, panel)
 	s, ok := a.scopeStats(a.measureCh, a.timing)

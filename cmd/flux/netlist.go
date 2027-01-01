@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"flux/internal/firmware"
 	"flux/sim"
 )
 
@@ -14,6 +15,7 @@ type netlist struct {
 	flow       flowBuilder
 	outputs    map[string]*blockSignals
 	components []sim.Component
+	ports      int
 	models     map[string]sim.Component
 	nodeMeters []string
 	source     sim.Component
@@ -35,10 +37,15 @@ func (b board) build() (simulation, error) {
 		n.flow.link(src.Nodes[1], sim.Ground, nil)
 	}
 	c, err := sim.New(dt, n.components...)
+	// The expanded model index already contains every instance, without
+	// chip wrappers, labels or synthetic wiring. Ports are only pin aliases.
+	s := simulation{baseParts: len(n.models) - n.ports}
 	if err != nil {
-		return simulation{}, err
+		return s, err
 	}
-	return simulation{Circuit: c, models: n.models, autoRef: ref, meters: n.meterPins(), flow: n.flow.compile(n.components), outputs: n.outputs}, nil
+	s.Circuit, s.models, s.autoRef = c, n.models, ref
+	s.meters, s.flow, s.outputs = n.meterPins(), n.flow.compile(n.components), n.outputs
+	return s, nil
 }
 
 func (b board) validateTree(depth int) error {
@@ -47,6 +54,9 @@ func (b board) validateTree(depth int) error {
 	}
 	ids := map[string]bool{}
 	for _, p := range b.Parts {
+		if len(p.Program) > firmware.SourceLimit || (p.Draft != nil && len(*p.Draft) > firmware.SourceLimit) {
+			return fmt.Errorf("%s: program too large", p.ID)
+		}
 		if _, ok := library[p.Kind]; !ok || p.Turn < 0 || p.Turn > 3 || (p.Kind == "chip") != (p.Chip != nil) {
 			return errors.New("invalid part")
 		}
@@ -122,6 +132,7 @@ func (n *netlist) expand(b board, prefix string) {
 			child := prefix + p.ID + "/"
 			n.expand(*p.Chip, child)
 			pins := p.pins()
+			n.ports += len(pins)
 			var block *blockSignals
 			var links []wireSpan
 			if p.analogBlock() {
@@ -154,7 +165,9 @@ func (n *netlist) expand(b board, prefix string) {
 					}
 					switch port.Side {
 					case "R":
-						block.output, block.outIndex = id, i
+						if port.Number == 1 {
+							block.output, block.outIndex = id, i
+						}
 					case "T":
 						block.positive = id
 					case "B":

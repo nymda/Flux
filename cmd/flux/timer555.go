@@ -6,25 +6,6 @@ func (p part) is555() bool {
 	return p.Chip != nil && p.Chip.Gate == timer555 && p.Chip.pinCounts() == (pinCounts{4, 4, 0, 0})
 }
 
-// The package side and position determine the external pin. Inside the
-// sheet each port faces the circuit it connects to.
-func (g *gateLayout) terminal(name, side string, number, x, y, turn int) {
-	p := part{Kind: "port", Text: name, Side: side, Number: number, Turn: turn}
-	p.At = point{x, y}.sub(p.orientation().apply(point{0, 2}))
-	g.add(p)
-}
-
-func (g *gateLayout) timerGate(kind string, x, y int, delayed bool) {
-	b := cmosGate(kind)
-	for i, p := range b.Parts {
-		if p.Kind == "NMOS" || p.Kind == "PMOS" {
-			b.Parts[i].Value = .7
-			b.Parts[i].SampleGate = delayed
-		}
-	}
-	g.add(part{Kind: "chip", At: point{x, y}, Chip: b, Text: "CMOS"})
-}
-
 // Active-low RESET dominates SET, which dominates the threshold input.
 // Q = RESET_N AND (SET OR (Q AND NOT R)). The last inverter drives
 // both the feedback path and the external discharge transistor.
@@ -37,16 +18,16 @@ func timerLatch() *board {
 	g.terminal("VDD", "T", 1, 0, -12, 0)
 	g.terminal("VSS", "B", 1, 0, 12, 2)
 	g.Channels = channels{"PORT4", "PORT3", "PORT2", "PORT1"}
-	g.timerGate("NOT", 0, -7, false)
+	g.logicGate("NOT", 0, -7, false)
 	g.wire(-18, -7, -2, -7)
 	g.wire(0, -12, 0, -9)
 	g.wire(0, -5, 3, -5, 3, 12)
 	g.wire(2, -7, 5, -7, 5, -1)
 	for _, x := range []int{-9, -1, 7, 15} {
 		if x == 15 {
-			g.timerGate("NOT", x, 0, true)
+			g.logicGate("NOT", x, 0, true)
 		} else {
-			g.timerGate("NOR", x, 0, false)
+			g.logicGate("NOR", x, 0, false)
 		}
 		g.wire(x, 2, x, 12)
 	}
@@ -116,7 +97,7 @@ func cmos555() *board {
 	g.wire(-26, -10, -1, -10, -1, -2, 0, -2)
 	g.add(part{Kind: kindResistor, At: point{-23, -12}, Turn: 1, Value: 1e6})
 	// Push-pull output and a separate open-drain discharge path.
-	g.timerGate("NOT", 17, -4, false)
+	g.logicGate("NOT", 17, -4, false)
 	g.wire(17, -14, 17, -6)
 	g.wire(17, -2, 21, -2, 21, 14)
 	g.wire(19, -4, 24, -4)

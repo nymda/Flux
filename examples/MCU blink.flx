@@ -1,0 +1,18 @@
+{
+  "Version": 1,
+  "Title": "MCU blink",
+  "Parts": [
+    {
+      "Kind": "mcu",
+      "ID": "MCU1",
+      "At": {"X": -5, "Y": -1},
+      "Program": "function init()\n    pinMode(0, OUTPUT)\nend\n\nfunction loop()\n    digitalWrite(0, HIGH)\n    delay(5)\n    digitalWrite(0, LOW)\n    delay(5)\nend\n"
+    },
+    {"Kind": "power", "ID": "P1", "At": {"X": -2, "Y": -6}, "Value": 5},
+    {"Kind": "ground", "ID": "G1", "At": {"X": -8, "Y": 4}},
+    {"Kind": "R", "ID": "R1", "At": {"X": -12, "Y": 2}, "Value": 680},
+    {"Kind": "LED", "ID": "D1", "At": {"X": -14, "Y": 4}, "Value": 2, "Turn": 1},
+    {"Kind": "ground", "ID": "G2", "At": {"X": -14, "Y": 6}}
+  ],
+  "Channels": ["MCU1/P0", "D1"]
+}

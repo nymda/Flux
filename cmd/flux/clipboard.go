@@ -5,33 +5,50 @@ import (
 	"strconv"
 )
 
+func (a *app) copySelection() {
+	if a.captureSelection() {
+		a.info(fmt.Sprintf("Copied %d - Ctrl+V to paste", len(a.clipboard)))
+	}
+}
+
+func (a *app) cutSelection() {
+	if !a.captureSelection() {
+		return
+	}
+	a.choose("select")
+	a.remove()
+	a.info(fmt.Sprintf("Cut %d - Ctrl+V to paste", len(a.clipboard)))
+}
+
 // Store value copies in local grid coordinates. The clipboard survives
 // switching circuits and never holds live simulation or selection state.
-func (a *app) copySelection() {
+func (a *app) captureSelection() bool {
 	if a.selected < 0 || a.selected >= len(a.Parts) {
-		a.info("Select components or wires to copy")
-		return
+		a.info("Select components or wires to copy or cut")
+		return false
 	}
-	if a.group == nil && a.Parts[a.selected].Kind == "port" {
-		a.info("Add pins from the parent chip inspector")
-		return
-	}
-	a.clipboard = a.clipboard[:0]
-	lo, hi := a.Parts[a.selected].At, a.Parts[a.selected].At
+	var lo, hi point
+	var items []part
 	for i, p := range a.Parts {
 		if !a.picked(i) || p.Kind == "port" {
 			continue
 		}
-		if len(a.clipboard) == 0 {
+		if len(items) == 0 {
 			lo, hi = p.At, p.At
+			items = a.clipboard[:0]
 		}
-		a.clipboard = append(a.clipboard, p.clone())
+		items = append(items, p.clone())
 		lo, hi = point{min(lo.X, p.At.X), min(lo.Y, p.At.Y)}, point{max(hi.X, p.At.X), max(hi.Y, p.At.Y)}
 		for _, q := range p.pins() {
 			lo = point{min(lo.X, q.X), min(lo.Y, q.Y)}
 			hi = point{max(hi.X, q.X), max(hi.Y, q.Y)}
 		}
 	}
+	if len(items) == 0 {
+		a.info("Add pins from the parent chip inspector")
+		return false
+	}
+	a.clipboard = items
 	center := point{(lo.X + hi.X) / 2, (lo.Y + hi.Y) / 2}
 	if len(a.clipboard) == 1 && a.clipboard[0].Kind != "wire" {
 		center = a.clipboard[0].At
@@ -51,12 +68,12 @@ func (a *app) copySelection() {
 			p.End = p.End.sub(center)
 		}
 	}
-	a.info(fmt.Sprintf("Copied %d - Ctrl+V to paste", len(a.clipboard)))
+	return true
 }
 
 func (a *app) startPaste() {
 	if len(a.clipboard) == 0 {
-		a.info("Select a group and press Ctrl+C first")
+		a.info("Select parts and press Ctrl+C or Ctrl+X first")
 		return
 	}
 	copied := board{Parts: a.clipboard}

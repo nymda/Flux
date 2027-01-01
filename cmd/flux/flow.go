@@ -154,7 +154,7 @@ func (f *wireFlow) update(c *sim.Circuit) float64 {
 	}
 	// Use completed simulation time so pause, stepping and reversal are
 	// continuous. Compress the current range to avoid visual aliasing.
-	elapsed := (c.Time() - f.time) / (dt * stepsPerTick * 60)
+	elapsed := (c.Time() - f.time) / (dt * stepsPerTick * tickRate)
 	f.time = c.Time()
 	for _, b := range f.order {
 		i := f.sum[b.child]

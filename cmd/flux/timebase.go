@@ -40,10 +40,10 @@ func (a *app) setTimebase(index int) {
 	a.redraw = true
 }
 
-func (a *app) timeControl(dst *screen, end, y int) {
+func (a *app) timeControl(dst *screen, start, y int) {
 	index := slices.Index(timebases, a.scopeWindow()/10)
-	x := end - 128
-	frame(dst, rect{x - 74, y - 16, 148, 32}, 7, bg, border)
+	x := start + scopeTime/2
+	frame(dst, rect{start, y - scopeH/2, scopeTime, scopeH}, 6, bg, border)
 	a.iconButton(dst, x-57, y, "minus", "Less time per division", false, index > 0, func() { a.setTimebase(index - 1) })
 	a.iconButton(dst, x+57, y, "plus", "More time per division", false, index < len(timebases)-1, func() { a.setTimebase(index + 1) })
 	c := soft

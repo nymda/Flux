@@ -5,6 +5,84 @@ import (
 	"testing"
 )
 
+func TestCutPasteSelection(t *testing.T) {
+	a := selectionFixture()
+	gesture(a, point{-8, -2}, point{3, 2}, false)
+	before := a.clone()
+	a.cutSelection()
+	if len(a.clipboard) != 3 || a.partCount != 3 || a.selected != -1 || a.Channels != (channels{}) {
+		t.Fatal("cut left an incorrect selection, count or scope assignment")
+	}
+	a.restore(false)
+	if !reflect.DeepEqual(before, a.board) || a.partCount != 6 {
+		t.Fatal("cut undo")
+	}
+	a.restore(true)
+	a.startPaste()
+	a.pasteAt(point{-8, 4})
+	if len(a.group) != 3 || a.partCount != 6 || a.fault != nil {
+		t.Fatal("paste after cut", a.fault)
+	}
+	a.restore(false)
+	if a.partCount != 3 {
+		t.Fatal("paste undo")
+	}
+}
+
+func TestCutNestedParts(t *testing.T) {
+	inner := newChip()
+	inner.add(part{Kind: kindResistor, Value: 1000})
+	inner.add(part{Kind: "label", Text: "Note", At: point{0, 6}})
+	outer := newChip()
+	outer.add(part{Kind: "chip", Chip: inner})
+	var root board
+	root.add(part{Kind: "chip", Chip: outer})
+	root.add(part{Kind: "wire", At: point{15, 0}, End: point{20, 0}})
+	a := &app{}
+	a.open(root)
+	check := func(n int) {
+		t.Helper()
+		if a.fault != nil || a.partCount != n {
+			t.Fatalf("expected %d, got %s: %v", n, a.partCountText, a.fault)
+		}
+	}
+	check(2)
+	a.selectOne(0)
+	a.cutSelection()
+	check(1)
+	a.startPaste()
+	a.pasteAt(point{})
+	a.startPaste()
+	a.pasteAt(point{30, 0})
+	check(3)
+	a.enterChip(a.index("X1"))
+	a.enterChip(a.index("X1"))
+	check(3)
+	a.selectSet(map[int]bool{0: true, 1: true}, 0)
+	a.cutSelection()
+	if len(a.clipboard) != 1 || a.clipboard[0].Chip == nil {
+		t.Fatal("protected pins replaced clipboard")
+	}
+	a.selectSet(map[int]bool{0: true, a.index("R1"): true}, 0)
+	a.cutSelection()
+	check(2)
+	if len(a.ports()) != 4 || len(a.clipboard) != 1 || a.clipboard[0].Kind != kindResistor {
+		t.Fatal("mixed cut changed pins")
+	}
+	a.restore(false)
+	check(3)
+	a.restore(true)
+	a.leaveChip()
+	a.leaveChip()
+	check(2)
+	a.enterChip(a.index("X2"))
+	a.enterChip(a.index("X1"))
+	if a.index("R1") < 0 {
+		t.Fatal("cut affected the other instance")
+	}
+	check(2)
+}
+
 func TestCopyPasteSelection(t *testing.T) {
 	a := selectionFixture()
 	gesture(a, point{-8, -2}, point{3, 2}, false)
