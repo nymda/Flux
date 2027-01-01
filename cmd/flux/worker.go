@@ -210,6 +210,7 @@ func (a *app) scopeIDs() channels {
 }
 
 func (a *app) accept(r result) {
+	defer a.syncStep()
 	// An edit or reset may have replaced the entire circuit in flight.
 	if r.owner != a.sim.Circuit {
 		if r.owner != nil {

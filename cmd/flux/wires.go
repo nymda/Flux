@@ -77,6 +77,66 @@ func span(p part, i int) interval {
 	return interval{1, p.At.X, min(p.At.Y, p.End.Y), max(p.At.Y, p.End.Y), i}
 }
 
+func (s interval) at(n int) point {
+	if s.axis == 0 {
+		return point{n, s.line}
+	}
+	return point{s.line, n}
+}
+
+// Only wire endpoints and saved junctions can connect perpendicular runs.
+// Index them by row and column before merging: an endpoint can be hidden
+// by an overlap, and crossing interiors alone must never create a join.
+type wireCuts [2]map[int][]int
+
+const bothAxes = 1<<0 | 1<<1
+
+func (cuts wireCuts) along(s interval) []int {
+	values := cuts[s.axis][s.line]
+	lo, _ := slices.BinarySearch(values, s.lo)
+	hi, found := slices.BinarySearch(values, s.hi)
+	if found {
+		hi++
+	}
+	return values[lo:hi]
+}
+
+func junctionCuts(lines []interval, saved []point) (wireCuts, map[point]uint8) {
+	cuts := wireCuts{{}, {}}
+	axes := make(map[point]uint8)
+	add := func(q point) {
+		if _, ok := axes[q]; ok {
+			return
+		}
+		axes[q] = 0
+		cuts[0][q.Y] = append(cuts[0][q.Y], q.X)
+		cuts[1][q.X] = append(cuts[1][q.X], q.Y)
+	}
+	for _, s := range lines {
+		if s.lo != s.hi {
+			add(s.at(s.lo))
+			add(s.at(s.hi))
+		}
+	}
+	for _, q := range saved {
+		add(q)
+	}
+	for _, axis := range cuts {
+		for _, values := range axis {
+			slices.Sort(values)
+		}
+	}
+	for _, s := range lines {
+		if s.lo == s.hi {
+			continue
+		}
+		for _, n := range cuts.along(s) {
+			axes[s.at(n)] |= 1 << s.axis
+		}
+	}
+	return cuts, axes
+}
+
 // Normalize once per edit, never while the pointer is moving. Keep the
 // earliest ID in each connected run and remap selection and scope probes.
 func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool, int) {
@@ -85,6 +145,21 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 		used[p.ID] = true
 	}
 	next := 0
+	appendWire := func(p part, src int) int {
+		for {
+			next++
+			p.ID = "W" + strconv.Itoa(next)
+			if !used[p.ID] {
+				break
+			}
+		}
+		j := len(b.Parts)
+		if selected[src] {
+			selected[j] = true
+		}
+		b.Parts = append(b.Parts, p)
+		return j
+	}
 	var lines []interval
 	for i, p := range b.Parts {
 		if p.Kind != "wire" {
@@ -94,18 +169,7 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 			k := p.corner()
 			p.End = k
 			second := part{Kind: "wire", At: k, End: b.Parts[i].End, WireColor: p.WireColor}
-			for {
-				next++
-				second.ID = "W" + strconv.Itoa(next)
-				if !used[second.ID] {
-					break
-				}
-			}
-			j := len(b.Parts)
-			if selected[i] {
-				selected[j] = true
-			}
-			b.Parts = append(b.Parts, second)
+			j := appendWire(second, i)
 			lines = append(lines, span(second, j))
 			b.Parts[i] = p
 		}
@@ -114,7 +178,9 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 	slices.SortFunc(lines, func(a, b interval) int {
 		return cmp.Or(cmp.Compare(a.axis, b.axis), cmp.Compare(a.line, b.line), cmp.Compare(a.lo, b.lo))
 	})
-	points := b.Junctions
+	cuts, axes := junctionCuts(lines, b.Junctions)
+	// Explicit four-way joins in older files become ordinary shared endpoints.
+	b.Junctions = nil
 	for len(lines) > 0 {
 		run := lines[0]
 		n := 1
@@ -123,7 +189,7 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 			if v.axis != run.axis || v.line != run.line || v.lo > run.hi {
 				break
 			}
-			if v.lo == run.hi && b.Parts[run.index].displayColor() != b.Parts[v.index].displayColor() {
+			if v.lo == run.hi && (axes[run.at(v.lo)] == bothAxes || b.Parts[run.index].displayColor() != b.Parts[v.index].displayColor()) {
 				break
 			}
 			run.hi = max(run.hi, v.hi)
@@ -134,7 +200,6 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 			dst := &b.Parts[run.index]
 			for _, v := range lines[:n] {
 				p := &b.Parts[v.index]
-				points = append(points, p.At, p.End)
 				if v.index == run.index {
 					continue
 				}
@@ -160,6 +225,24 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 			} else {
 				dst.At.Y, dst.End.Y = lo, hi
 			}
+		}
+		// Split in draw order so the original ID stays at the original start.
+		// Already split segments survive unrelated edits with their own IDs.
+		p := b.Parts[run.index]
+		index := run.index
+		positions := cuts.along(run)
+		reverse := p.At == run.at(run.hi)
+		for i, pos := range positions {
+			if reverse {
+				pos = positions[len(positions)-1-i]
+			}
+			q := run.at(pos)
+			if pos == run.lo || pos == run.hi || axes[q] != bothAxes {
+				continue
+			}
+			b.Parts[index].End = q
+			p.At = q
+			index = appendWire(p, run.index)
 		}
 		lines = lines[n:]
 	}
@@ -187,16 +270,6 @@ func (b *board) normalizeWires(selected map[int]bool, primary int) (map[int]bool
 		kept = append(kept, p)
 	}
 	b.Parts = kept
-	// Merging away an endpoint must not turn a four-way connection
-	// into a plain crossing. T connections still have a real endpoint.
-	b.Junctions = nil
-	seen := map[point]bool{}
-	for _, q := range points {
-		if !seen[q] && b.crossing(q, nil) {
-			b.Junctions = append(b.Junctions, q)
-		}
-		seen[q] = true
-	}
 	return set, anchor
 }
 
@@ -226,7 +299,13 @@ func (a *app) finishWires(before board) {
 		a.info("Editor limit reached")
 		return
 	}
-	a.selectSet(set, primary)
+	// Drawing a branch through a selected wire must not turn its two
+	// halves into a group that moves together on the next click.
+	if a.tool == "wire" && a.group == nil {
+		a.selectOne(primary)
+	} else {
+		a.selectSet(set, primary)
+	}
 	a.remember(before)
 	a.rebuild()
 }

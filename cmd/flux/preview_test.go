@@ -64,6 +64,37 @@ func (p *preview) Draw(dst *screen) {
 	{
 		a := &app{}
 		a.Layout(im.Bounds().Dx(), im.Bounds().Dy())
+		a.open(example(6))
+		a.selectOne(a.index("V1"))
+		a.mx, a.my = a.w-45, a.h-14
+		if !a.stepInput() {
+			p.err = fmt.Errorf("dt hover failed")
+			return
+		}
+		r := a.stepTrack()
+		a.mx, a.my = r.x+r.w*2/3, r.y+10
+		if !a.stepInput() {
+			p.err = fmt.Errorf("dt popup lost hover")
+			return
+		}
+		a.moveStep(a.mx)
+		for range 50 {
+			a.submit(maxBatch)
+		}
+		a.Draw(dst)
+		dst.ReadPixels(im.Pix)
+		if p.err = savePreview("timestep", im); p.err != nil {
+			return
+		}
+		a.mx, a.my = 0, 0
+		if a.stepInput() || a.stepOpen {
+			p.err = fmt.Errorf("dt popup stuck")
+			return
+		}
+	}
+	{
+		a := &app{}
+		a.Layout(im.Bounds().Dx(), im.Bounds().Dy())
 		a.open(mcuDemo())
 		defer a.sim.Close()
 		for i := range len(groups) - 3 {
@@ -119,6 +150,15 @@ end`, 3.3, 0)
 			if p.err = savePreview(name, im); p.err != nil {
 				return
 			}
+		}
+		a.search = ""
+		a.hcMenu, a.redraw = true, true
+		r := a.hcCell(3)
+		a.mx, a.my = r.x+10, r.y+10
+		a.Draw(dst)
+		dst.ReadPixels(im.Pix)
+		if p.err = savePreview("74hc-menu", im); p.err != nil {
+			return
 		}
 	}
 	for _, ex := range []struct {
@@ -418,6 +458,21 @@ func checkControls(size image.Point) error {
 		if !click(45, paletteTop+i*groupHeight+14) || !a.folded[i] {
 			return fmt.Errorf("collapse group %d", i)
 		}
+	}
+	ics := len(groups) - 3
+	a.toggleGroup(ics)
+	row, _ = a.paletteSize()
+	draw()
+	if !click(176, paletteTop+(ics+1)*groupHeight+2*row+row/2) || !a.hcMenu {
+		return fmt.Errorf("74HC submenu did not open")
+	}
+	a.hcMenu = false
+	a.toggleGroup(ics)
+	a.search = "595"
+	draw()
+	row, _ = a.paletteSize()
+	if !click(80, paletteTop+groupHeight+row/2) || a.tool != "74HC595" || a.hcMenu {
+		return fmt.Errorf("direct 74HC search result")
 	}
 	a.search = "cmos"
 	draw()

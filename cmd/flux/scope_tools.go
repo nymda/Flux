@@ -91,12 +91,13 @@ func (a *app) scopeStats(ch int, timing bool) (scopeStats, bool) {
 	level := s.min/2 + s.max/2
 	var last, width float64
 	edges := 0
+	step := a.scopeDT()
 	for i := 1; i < n; i++ {
 		p, v := at(i-1), at(i)
 		if (p < level) == (v < level) {
 			continue
 		}
-		t := (float64(i-1) + (level-p)/(v-p)) * dt
+		t := (float64(i-1) + (level-p)/(v-p)) * step
 		if edges >= 2 {
 			s.high, s.low = width, t-last
 			if v < level {
@@ -261,5 +262,5 @@ func (a *app) scopeOverlay(dst *screen, r rect, lo, hi float64, values sample, a
 	cx := max(r.x+44, min(x, r.x+r.w-44))
 	y := r.y + r.h + 15
 	frame(dst, rect{cx - 46, y - 11, 92, 22}, 5, raised, border)
-	fitText(dst, eng(-float64(age)*dt, "s"), cx, y, 13, 84, white)
+	fitText(dst, eng(-float64(age)*a.scopeDT(), "s"), cx, y, 13, 84, white)
 }

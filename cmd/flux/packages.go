@@ -25,6 +25,53 @@ func icTools() []string {
 	return tools
 }
 
+// Four columns keep the entire family visible even at the minimum window
+// size. Read down each column in part-number order.
+const hcCols = 4
+
+func (a *app) hcLayout() (rect, int, int) {
+	rows := (len(sim.HCParts) + hcCols - 1) / hcCols
+	row := min(40, (a.h-header-status-60)/rows)
+	w := min(246, (a.w-left-36)/hcCols)
+	h := rows*row + 44
+	return rect{left + 5, header + (a.h-header-status-h)/2, w*hcCols + 16, h}, row, w
+}
+
+func (a *app) hcCell(i int) rect {
+	frame, row, w := a.hcLayout()
+	rows := (len(sim.HCParts) + hcCols - 1) / hcCols
+	return rect{frame.x + 8 + i/rows*w, frame.y + 36 + i%rows*row, w, row}
+}
+
+func (a *app) hcItemAt(x, y int) string {
+	for i := range sim.HCParts {
+		if a.hcCell(i).contains(x, y) {
+			return sim.HCParts[i].Part
+		}
+	}
+	return ""
+}
+
+func (a *app) hcDropdown(dst *screen) {
+	b, _, w := a.hcLayout()
+	frame(dst, b, 9, bar, border)
+	strong(dst, "74HC series", b.x+17, b.y+18, 15, white)
+	fill(dst, rect{b.x + 10, b.y + 33, b.w - 20, 1}, edge)
+	for col := 1; col < hcCols; col++ {
+		fill(dst, rect{b.x + 8 + col*w, b.y + 39, 1, b.h - 50}, edge)
+	}
+	for i, pkg := range sim.HCParts {
+		r := a.hcCell(i)
+		c, detail := soft, muted
+		if r.contains(a.mx, a.my) || a.tool == pkg.Part {
+			box(dst, rect{r.x + 3, r.y + 1, r.w - 6, r.h - 2}, 5, blueBg)
+			c, detail = blue, white
+		}
+		strong(dst, pkg.Part, r.x+10, r.y+r.h/2, 12, c)
+		txt(dst, pkg.Function, r.x+84, r.y+r.h/2, 11, detail)
+	}
+}
+
 func (p part) isPackage() bool { return p.Kind == sevenSegment || hcParts[p.Kind] != nil }
 func (p part) validTrace(n int) bool {
 	if p.Kind == "mcu" {

@@ -45,7 +45,7 @@ func (a *app) Draw(dst *screen) {
 		return
 	}
 	a.lastPaint = a.tick
-	full := a.redraw || a.menu || a.unitMenu || (a.hover != "" && a.hoverTicks > 30)
+	full := a.redraw || a.menu || a.unitMenu || a.hcMenu || (a.hover != "" && a.hoverTicks > 30)
 	boardChanged := a.indicatorsChanged
 	trace, readings := a.traceChanged, a.readingChanged
 	a.traceChanged, a.readingChanged = false, false
@@ -72,6 +72,9 @@ func (a *app) Draw(dst *screen) {
 			a.plot(dst)
 		}
 		a.drawEditors(dst)
+		if a.stepOpen {
+			a.drawStepPanel(dst)
+		}
 		a.clockTooltip(dst)
 		return
 	}
@@ -92,11 +95,7 @@ func (a *app) Draw(dst *screen) {
 		c = red
 	}
 	txt(dst.SubImage(image.Rect(0, y, a.w-425, a.h)).(*screen), a.hint(), 18, y+15, 13, c)
-	step := dt
-	if a.sim.Circuit != nil {
-		step = a.sim.DT()
-	}
-	details := fmt.Sprintf("%s | dt %g us", a.partCountText, step*1000000)
+	details := a.partCountText
 	if a.sim.autoRef != "" {
 		ref := " (-)"
 		if _, sine := a.sim.models[a.sim.autoRef].(*sim.SineSource); sine {
@@ -104,8 +103,20 @@ func (a *app) Draw(dst *screen) {
 		}
 		details = "0V at " + a.sim.autoRef + ref + " | " + details
 	}
-	number(dst, details, a.w-18, y+16, 13, muted)
-	if a.menu {
+	number(dst, details, a.w-108, y+16, 13, muted)
+	stepColor := soft
+	if a.stepOpen {
+		stepColor = mint
+	}
+	number(dst, fmt.Sprintf("dt %d us", a.rootBoard().stepUS()), a.w-18, y+16, 13, stepColor)
+	if a.stepOpen {
+		a.drawStepPanel(dst)
+		return
+	}
+	if a.hcMenu {
+		a.hcDropdown(dst)
+		return
+	} else if a.menu {
 		a.dropdown(dst)
 	} else if a.unitMenu {
 		a.unitDropdown(dst)
@@ -328,6 +339,15 @@ func (a *app) matches(group, kind string) bool {
 	return strings.Contains(normalize(toolName(kind)), query) || strings.Contains(normalize(group), query)
 }
 
+// The first HC slot represents the whole family when browsing. Search
+// always walks the full catalogue, including entries in folded groups.
+func (a *app) paletteItems(group []string) []string {
+	if a.search == "" && group[0] == "ICs" {
+		return group[1 : len(group)-len(sim.HCParts)+1]
+	}
+	return group[1:]
+}
+
 func (a *app) paletteSize() (row, limit int) {
 	count, sections := 0, 0
 	for i, group := range groups {
@@ -336,7 +356,7 @@ func (a *app) paletteSize() (row, limit int) {
 			continue
 		}
 		before := count
-		for _, kind := range group[1:] {
+		for _, kind := range a.paletteItems(group) {
 			if a.matches(group[0], kind) {
 				count++
 			}
@@ -413,7 +433,7 @@ func (a *app) library(dst *screen) {
 	count := 0
 	for i, group := range groups {
 		first := true
-		for _, kind := range group[1:] {
+		for _, kind := range a.paletteItems(group) {
 			if !a.matches(group[0], kind) {
 				continue
 			}
@@ -434,11 +454,21 @@ func (a *app) library(dst *screen) {
 				continue
 			}
 			active := a.tool == kind
+			family := a.search == "" && hcParts[kind] != nil
 			tip := ""
-			if pkg := hcParts[kind]; pkg != nil {
+			if family {
+				active = a.hcMenu || hcParts[a.tool] != nil
+			} else if pkg := hcParts[kind]; pkg != nil {
 				tip = kind + " - " + pkg.Function
 			}
-			hot := a.action(rect{r.x, t, r.w, b - t}, tip, func() { a.choose(kind) })
+			hot := a.action(rect{r.x, t, r.w, b - t}, tip, func() {
+				if family {
+					a.hcMenu = true
+					a.redraw = true
+					return
+				}
+				a.choose(kind)
+			})
 			clr, ic := soft, muted
 			if active {
 				box(dst, r, 6, blueBg)
@@ -482,7 +512,11 @@ func (a *app) library(dst *screen) {
 				glyph.Chip = &board{Gate: kind}
 			}
 			symbol(dst, glyph, sx, sy, u, ic, ic, 0)
-			if pkg := hcParts[kind]; pkg != nil {
+			if family {
+				txt(dst, "74HCXXX", 62, y, 15, clr)
+				x := r.x + r.w - 17
+				line(dst, clr, 1.8, x-2, y-5, x+3, y, x-2, y+5)
+			} else if pkg := hcParts[kind]; pkg != nil {
 				strong(dst, kind, 55, y-7, 13, clr)
 				txt(dst, pkg.Function, 55, y+7, 11, ic)
 			} else {

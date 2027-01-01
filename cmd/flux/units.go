@@ -86,6 +86,9 @@ func (q quantity) parseInput(raw string) (quantity, error) {
 	}
 	// Explicit suffixes override the selector, including unprefixed units.
 	s = strings.NewReplacer("\u03a9", "Ohm", "\u00b5", "u", "K", "k").Replace(s)
+	if base == "Hz" && len(s) >= 2 && strings.EqualFold(s[len(s)-2:], "Hz") {
+		s = s[:len(s)-2] + "Hz"
+	}
 	s = strings.TrimSpace(strings.TrimSuffix(s, base))
 	q.unit = base
 	for _, prefix := range prefixes {
@@ -119,15 +122,22 @@ func (a *app) changeUnit(unit string) {
 func (a *app) applyQuantity(q quantity) bool {
 	p := &a.Parts[a.selected]
 	candidate := *p
+	clamped := false
 	switch q.base {
 	case "turns":
 		candidate.SecondaryTurns = q.value
 	case "W":
 		candidate.Watts, candidate.PowerUnit = q.value, q.unit
 	case "Hz":
-		if !(q.value > 0 && q.value*dt < .5) {
-			a.info("Frequency must be positive and below " + eng(.5/dt, "Hz") + ". Esc cancels.")
+		if !(q.value > 0) || math.IsInf(q.value, 0) {
+			a.info("Frequency must be positive and finite. Esc cancels.")
 			return false
+		}
+		if limit := nyquist(a.rootBoard().stepUS()); q.value >= limit {
+			// Stay strictly below half the sample rate. Use a whole Hz
+			// so the field can round-trip without displaying the boundary.
+			q.value = math.Ceil(limit) - 1
+			clamped = true
 		}
 		candidate.Frequency, candidate.FrequencyUnit = q.value, q.unit
 	default:
@@ -142,6 +152,9 @@ func (a *app) applyQuantity(q quantity) bool {
 		return false
 	}
 	a.notice = 0
+	if clamped {
+		a.info("Frequency limited to " + strconv.FormatFloat(q.value, 'f', 0, 64) + " Hz at this dt. Reduce dt for higher frequencies.")
+	}
 	if candidate == *p {
 		return true
 	}
@@ -178,7 +191,7 @@ func (a *app) valueControl(dst *screen, q quantity, r rect) {
 	}
 	s := strconv.FormatFloat(q.value/unitFactor(unit, base), 'g', 10, 64)
 	input := s
-	if len(s) > 10 {
+	if len(s) > 10 && base != "Hz" {
 		s = strconv.FormatFloat(q.value/unitFactor(unit, base), 'g', 4, 64)
 	}
 	c := border

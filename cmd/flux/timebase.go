@@ -47,17 +47,19 @@ func (a *app) timeControl(dst *screen, start, y int) {
 	a.iconButton(dst, x-57, y, "minus", "Less time per division", false, index > 0, func() { a.setTimebase(index - 1) })
 	a.iconButton(dst, x+57, y, "plus", "More time per division", false, index < len(timebases)-1, func() { a.setTimebase(index + 1) })
 	c := soft
-	if a.action(rect{x - 41, y - 15, 82, 30}, "Reset to 5 ms/div", func() { a.setTimebase(slices.Index(timebases, samples/10)) }) {
+	if a.action(rect{x - 41, y - 15, 82, 30}, "Reset to "+eng(a.scopeDT()*float64(samples/10), "s")+"/div", func() { a.setTimebase(slices.Index(timebases, samples/10)) }) {
 		c = mint
 	}
-	mid(dst, eng(dt*float64(a.scopeWindow()/10), "s")+"/div", x, y, 13, c)
+	mid(dst, eng(a.scopeDT()*float64(a.scopeWindow()/10), "s")+"/div", x, y, 13, c)
 }
 
 func (a *app) tickLabel(i int) string {
-	div := dt * float64(a.scopeWindow()/10)
+	div := a.scopeDT() * float64(a.scopeWindow()/10)
 	unit, scale := "ms", 1e3
 	if div < .001 {
 		unit, scale = "us", 1e6
+	} else if div >= 1 {
+		unit, scale = "s", 1
 	}
 	return fmt.Sprintf("%.0f %s", float64(i-10)*div*scale, unit)
 }

@@ -81,6 +81,34 @@ func TestHCDisplayDemo(t *testing.T) {
 func TestHCPalette(t *testing.T) {
 	a := &app{}
 	a.open(blank())
+	ics := groups[len(groups)-3]
+	if len(a.paletteItems(ics)) != 3 {
+		t.Fatal("expected 555, MCU and one 74HC row")
+	}
+	a.search = "74HC"
+	count := 0
+	for _, kind := range a.paletteItems(ics) {
+		if a.matches("ICs", kind) {
+			count++
+		}
+	}
+	if count != len(sim.HCParts) {
+		t.Fatal("search count", count)
+	}
+	a.search = ""
+	for _, size := range []point{{1120, 720}, {1360, 840}, {1920, 1080}} {
+		a.Layout(size.X, size.Y)
+		b, _, _ := a.hcLayout()
+		if b.x < left || b.y < header || b.x+b.w > a.w || b.y+b.h > a.h-status {
+			t.Fatal("menu clipped", b)
+		}
+		for i, pkg := range sim.HCParts {
+			r := a.hcCell(i)
+			if a.hcItemAt(r.x+r.w/2, r.y+r.h/2) != pkg.Part {
+				t.Fatal(pkg.Part)
+			}
+		}
+	}
 	for _, pkg := range sim.HCParts {
 		a.choose(pkg.Part)
 		p := a.previewPart(point{})

@@ -39,23 +39,25 @@ type app struct {
 	mcuUI
 	board
 	selection
-	parents             []parentSheet
-	prefix, lastClickID string
-	lastClickTick       uint64
-	lastClickPoint      point
-	pinIndex            int
-	clipboard           []part
-	clipboardJunctions  []point
-	sim                 simulation
-	running             bool
-	fault               error
-	history             []sample
-	pos, filled         int
-	undo, redo          []historyEntry
-	selected            int
-	tool                string
-	gateTemplate        *board
-	folded              [len(groups)]bool
+	parents                []parentSheet
+	prefix, lastClickID    string
+	lastClickTick          uint64
+	lastClickPoint         point
+	pinIndex               int
+	clipboard              []part
+	clipboardJunctions     []point
+	sim                    simulation
+	running                bool
+	fault                  error
+	history                []sample
+	pos, filled            int
+	undo, redo             []historyEntry
+	selected               int
+	tool                   string
+	gateTemplate           *board
+	folded                 [len(groups)]bool
+	hcMenu                 bool
+	stepOpen, stepDragging bool
 	orientation
 	sliding, sliderChanged                        bool
 	secondUnitMenu                                bool
@@ -133,7 +135,14 @@ func (a *app) rebuild() {
 	a.restartCPU = nil
 	a.clearTrigger()
 	a.nodes = nil
-	a.sim, a.fault = a.document().build()
+	doc := a.document()
+	// Pasting a fast source or undoing an edit can require a finer step.
+	if limit := stepChoices[doc.maxStepIndex()]; doc.stepUS() > limit {
+		a.rootBoard().StepUS = limit
+		doc.StepUS = limit
+		a.info(fmt.Sprintf("Adjusted dt to %d us for the source frequency", limit))
+	}
+	a.sim, a.fault = doc.build()
 	if n := a.sim.baseParts; n != a.partCount || a.partCountText == "" {
 		a.partCount = n
 		a.partCountText = fmt.Sprintf("%d parts", n)
@@ -168,6 +177,7 @@ func (a *app) toggle()         { a.running = !a.running && a.sim.Circuit != nil 
 func (a *app) info(msg string) { a.message, a.notice = msg, 170 }
 func (a *app) fit()            { a.zoom = 1; a.pan = point{} }
 func (a *app) choose(tool string) {
+	a.hcMenu = false
 	a.tool = tool
 	a.gateTemplate = nil
 	if kind, ok := strings.CutPrefix(tool, "CMOS "); ok {
@@ -212,6 +222,7 @@ func (a *app) restore(redo bool) {
 	*dst = append(*dst, historyEntry{a.board, entry.switchDocument})
 	if !entry.switchDocument {
 		entry.path = a.path
+		entry.StepUS = a.StepUS
 	}
 	a.board = entry.board
 	if entry.switchDocument {
@@ -683,6 +694,38 @@ func (a *app) Update() error {
 	}
 	if a.notice > 0 {
 		a.notice--
+	}
+	if a.hcMenu {
+		// The flyout covers the canvas and may overlap a Lua editor.
+		// Keep the circuit running while it owns pointer and keyboard input.
+		kind := a.hcItemAt(a.mx, a.my)
+		a.redraw = a.redraw || (moved && kind != a.hcItemAt(oldX, oldY))
+		cursor := ebiten.CursorShapeDefault
+		if pressed(ebiten.KeyEscape) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
+			a.hcMenu = false
+		} else if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+			a.hcMenu = false
+			if kind != "" {
+				a.choose(kind)
+			}
+		} else if kind != "" {
+			cursor = ebiten.CursorShapePointer
+		}
+		if ebiten.CursorShape() != cursor {
+			ebiten.SetCursorShape(cursor)
+		}
+		a.schedule()
+		return nil
+	}
+	if a.stepInput() {
+		if !a.stepDragging && a.focusEditor == nil {
+			a.keyboard()
+			if oldBuffer != a.buffer {
+				a.redraw = true
+			}
+		}
+		a.schedule()
+		return nil
 	}
 	hadFocus := a.focusEditor != nil
 	consumed := a.editorInput()

@@ -305,6 +305,7 @@ type board struct {
 	Parts       []part
 	Channels    channels
 	StepsPerDiv int     `json:",omitempty"`
+	StepUS      int     `json:",omitempty"`
 	Junctions   []point `json:",omitempty"`
 	path        string  // local document location, never serialized
 }
@@ -556,5 +557,9 @@ func eng(v float64, unit string) string {
 	}
 	i := max(0, min(7, 4+int(math.Floor(math.Log10(math.Abs(v))/3))))
 	scaled := v / math.Pow10(3*(i-4))
-	return strings.TrimSpace(strconv.FormatFloat(scaled, 'g', 4, 64) + " " + prefixes[i] + unit)
+	digits := 4
+	if unit == "Hz" {
+		digits = 6
+	}
+	return strings.TrimSpace(strconv.FormatFloat(scaled, 'g', digits, 64) + " " + prefixes[i] + unit)
 }

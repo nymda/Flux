@@ -89,7 +89,8 @@ func TestGroupOperations(t *testing.T) {
 	if a.Parts[0].At != (point{-5, 2}) || a.Parts[1].At != (point{2, 2}) ||
 		a.Parts[3].At != (point{-3, 2}) || a.Parts[3].End != (point{0, 2}) ||
 		a.Parts[4].At != (point{4, 2}) || a.Parts[4].End != (point{8, 2}) ||
-		!a.Parts[5].touches(a.Parts[4].End) || a.Parts[5] != original.Parts[5] {
+		len(a.Parts) != 7 || a.Parts[5].At != original.Parts[5].At || a.Parts[5].End != a.Parts[4].End ||
+		a.Parts[6].At != a.Parts[4].End || a.Parts[6].End != original.Parts[5].End {
 		t.Fatalf("incorrect group movement: %+v", a.Parts)
 	}
 	moved := a.clone()
@@ -110,7 +111,7 @@ func TestGroupOperations(t *testing.T) {
 	}
 	gesture(a, point{-8, 0}, point{3, 4}, false)
 	a.remove()
-	if len(a.Parts) != 3 || a.Channels != (channels{}) {
+	if len(a.Parts) != 4 || a.Channels != (channels{}) {
 		t.Fatalf("delete failed: %+v", a.board)
 	}
 	a.restore(false)

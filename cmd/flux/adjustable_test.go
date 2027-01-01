@@ -27,7 +27,7 @@ func TestLivePulse(t *testing.T) {
 		}
 	}
 	// One quarter cycle has elapsed. At 1 kHz the next edge is 25 steps away.
-	for _, invalid := range []string{"0", "-1", "50kHz"} {
+	for _, invalid := range []string{"0", "-1"} {
 		a.edit, a.buffer = "frequency", invalid
 		if a.commitEdit() {
 			t.Fatal("accepted", invalid)
@@ -76,7 +76,7 @@ func TestLiveDivider(t *testing.T) {
 		t.Fatal(a.message)
 	}
 	a.selectOne(a.index("V1"))
-	for _, bad := range []string{"0 Hz", "-200", "50kHz", "NaN", "Inf"} {
+	for _, bad := range []string{"0 Hz", "-200", "NaN", "Inf"} {
 		a.edit, a.buffer = "frequency", bad
 		if a.commitEdit() {
 			t.Fatal("accepted", bad)

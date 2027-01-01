@@ -1,10 +1,12 @@
 package main
 
 import (
+	"cmp"
 	"flux/sim"
 	"math"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -37,9 +39,30 @@ func astable555() board {
 	return g.board
 }
 
+// Older examples split their wires on load. Compare the same physical
+// segments without depending on the order or IDs of unprobed wires.
+func timerLayout(b board) []part {
+	for i := range b.Parts {
+		p := &b.Parts[i]
+		if p.Chip != nil {
+			p.Chip.Parts = timerLayout(*p.Chip)
+		}
+		if p.Kind == "wire" && !slices.Contains(b.Channels[:], p.ID) {
+			p.ID = ""
+			if p.At.X > p.End.X || p.At.Y > p.End.Y {
+				p.At, p.End = p.End, p.At
+			}
+		}
+	}
+	slices.SortFunc(b.Parts, func(p, q part) int {
+		return cmp.Or(cmp.Compare(p.ID, q.ID), cmp.Compare(p.At.X, q.At.X), cmp.Compare(p.At.Y, q.At.Y), cmp.Compare(p.End.X, q.End.X), cmp.Compare(p.End.Y, q.End.Y))
+	})
+	return b.Parts
+}
+
 func Test555Astable(t *testing.T) {
-	b := astable555()
-	if !reflect.DeepEqual(b.Parts, example(10).Parts) {
+	b := example(10)
+	if !reflect.DeepEqual(timerLayout(b.clone()), timerLayout(astable555())) {
 		t.Fatal("shipped example differs from the tested circuit")
 	}
 	path := filepath.Join(t.TempDir(), "555.flx")

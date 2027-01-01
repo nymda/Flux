@@ -29,6 +29,7 @@ type levelDevice interface{ level(*Stamp) bool }
 
 type Circuit struct {
 	dt      float64
+	epoch   float64 // elapsed time before the current run of equal steps
 	method  Method
 	steps   uint64
 	nodes   map[string]int
@@ -174,8 +175,22 @@ func NewWithMethod(dt float64, method Method, parts ...Component) (*Circuit, err
 	return c, nil
 }
 
-func (c *Circuit) Time() float64 { return float64(c.steps) * c.dt }
+func (c *Circuit) Time() float64 { return c.epoch + float64(c.steps)*c.dt }
 func (c *Circuit) DT() float64   { return c.dt }
+
+// SetDT changes the interval for subsequent steps without changing elapsed
+// time, device state or the last solution. Call only between steps. BDF2
+// restarts with one backward Euler step to establish equally spaced history.
+func (c *Circuit) SetDT(step float64) error {
+	if err := positive(step); err != nil {
+		return err
+	}
+	if step != c.dt {
+		c.epoch, c.steps = c.Time(), 0
+		c.dt, c.s.DT = step, step
+	}
+	return nil
+}
 
 // Voltage returns a node potential relative to ground.
 func (c *Circuit) Voltage(node string) (float64, bool) {
@@ -227,6 +242,7 @@ func (c *Circuit) Current(id string, pin int) (float64, bool) {
 
 // Reset clears history and measurements, retaining the current input settings.
 func (c *Circuit) Reset() {
+	c.epoch = 0
 	c.steps = 0
 	clear(c.s.old)
 	clear(c.s.older)
@@ -249,7 +265,7 @@ func (s *Stamp) bind(d *device) {
 func (c *Circuit) Step() error {
 	s := &c.s
 	s.secondOrder = c.method == BDF2 && c.steps > 0
-	s.Time = float64(c.steps+1) * c.dt
+	s.Time = c.epoch + float64(c.steps+1)*c.dt
 	if !finite(s.Time) {
 		return ErrNonFinite
 	}

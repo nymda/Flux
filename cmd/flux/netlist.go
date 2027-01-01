@@ -36,7 +36,7 @@ func (b board) build() (simulation, error) {
 		n.components = append(n.components, sim.NewWire(ref+"@reference", src.Nodes[1], sim.Ground))
 		n.flow.link(src.Nodes[1], sim.Ground, nil)
 	}
-	c, err := sim.New(dt, n.components...)
+	c, err := sim.New(b.stepSeconds(), n.components...)
 	// The expanded model index already contains every instance, without
 	// chip wrappers, labels or synthetic wiring. Ports are only pin aliases.
 	s := simulation{baseParts: len(n.models) - n.ports}
@@ -49,6 +49,13 @@ func (b board) build() (simulation, error) {
 }
 
 func (b board) validateTree(depth int) error {
+	if !validStep(b.stepUS()) {
+		return errors.New("invalid simulation timestep")
+	}
+	return b.validateAt(depth, b.stepUS())
+}
+
+func (b board) validateAt(depth, us int) error {
 	if depth > maxDepth || len(b.Parts) > maxParts || len(b.Junctions) > maxParts {
 		return errors.New("circuit exceeds editor limits")
 	}
@@ -64,11 +71,11 @@ func (b board) validateTree(depth int) error {
 			return fmt.Errorf("invalid or duplicate part ID %q", p.ID)
 		}
 		ids[p.ID] = true
-		if (p.Kind == "sine" || p.Kind == "pulse") && p.Frequency*dt >= .5 {
-			return fmt.Errorf("%s: frequency must be below %s", p.ID, eng(.5/dt, "Hz"))
+		if (p.Kind == "sine" || p.Kind == "pulse") && p.Frequency >= nyquist(us) {
+			return fmt.Errorf("%s: frequency must be below %s", p.ID, eng(nyquist(us), "Hz"))
 		}
 		if p.Chip != nil {
-			if err := p.Chip.validateTree(depth + 1); err != nil {
+			if err := p.Chip.validateAt(depth+1, us); err != nil {
 				return err
 			}
 			for _, side := range sides {

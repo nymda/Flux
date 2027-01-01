@@ -118,6 +118,7 @@ func decodeCircuit(f io.Reader, path string) (board, error) {
 		Title       string
 		Channels    channels
 		StepsPerDiv int
+		StepUS      int
 		Junctions   []point
 		Parts       json.RawMessage
 	}
@@ -127,7 +128,7 @@ func decodeCircuit(f io.Reader, path string) (board, error) {
 	if doc.Version != 0 && doc.Version != fileVersion {
 		return board{}, fmt.Errorf("unsupported circuit version %d", doc.Version)
 	}
-	b := board{Title: doc.Title, Channels: doc.Channels, StepsPerDiv: doc.StepsPerDiv, Junctions: doc.Junctions, path: path}
+	b := board{Title: doc.Title, Channels: doc.Channels, StepsPerDiv: doc.StepsPerDiv, StepUS: doc.StepUS, Junctions: doc.Junctions, path: path}
 	if err = json.Unmarshal(doc.Parts, &b.Parts); err != nil {
 		return board{}, errors.New("invalid component list")
 	}

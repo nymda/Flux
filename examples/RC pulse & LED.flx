@@ -45,9 +45,9 @@
         "Y": 0
       },
       "Turn": 0,
-      "Value": 200000,
+      "Value": 200,
       "Closed": false,
-      "Unit": "kOhm"
+      "Unit": "Ohm"
     },
     {
       "Kind": "C",

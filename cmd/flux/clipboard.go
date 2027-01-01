@@ -76,7 +76,7 @@ func (a *app) startPaste() {
 		a.info("Select parts and press Ctrl+C or Ctrl+X first")
 		return
 	}
-	copied := board{Parts: a.clipboard}
+	copied := board{Parts: a.clipboard, StepUS: stepChoices[0]}
 	if !a.roomFor(copied.size()) || copied.validateTree(len(a.parents)) != nil {
 		a.info("Paste would exceed the editor limit")
 		return

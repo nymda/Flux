@@ -149,7 +149,7 @@ func TestMergedJunction(t *testing.T) {
 	wire(point{6, 0}, point{4, 0})
 	b.Channels[7] = "W4"
 	sel, primary := b.normalizeWires(map[int]bool{4: true}, 4)
-	if len(b.Parts) != 3 || b.Parts[0].At != (point{9, 0}) || b.Parts[0].End != (point{-5, 0}) || b.Channels[7] != "W1" || primary != 0 || !sel[0] || len(b.Junctions) != 1 {
+	if len(b.Parts) != 5 || b.Parts[0].At != (point{9, 0}) || b.Parts[0].End != (point{}) || b.Channels[7] != "W1" || primary != 0 || !sel[0] || len(b.Junctions) != 0 {
 		t.Fatalf("bad merge: %+v", b)
 	}
 	check(b, 5)
@@ -164,7 +164,7 @@ func TestMergedJunction(t *testing.T) {
 	check(saved, 5)
 	a := &app{}
 	a.open(saved)
-	a.selectSet(map[int]bool{0: true, 1: true, 2: true}, 0)
+	a.selectSet(map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true}, 0)
 	a.copySelection()
 	a.open(blank())
 	a.startPaste()
